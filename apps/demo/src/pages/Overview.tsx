@@ -6,7 +6,7 @@ import { summary } from '../data';
 
 const STEPS = [
   { title: 'Demo', text: 'Click through a sample scan of a fictional company. No setup, no real data.', here: true },
-  { title: 'Preview', text: 'Request access, then run the preview on your own machine with two exported files. Your files stay on your computer.', here: false },
+  { title: 'Preview', text: 'Request access, then run the preview on your own computer with two files from your systems: an inventory and a .NET configuration. Your files stay on your computer.', here: false },
   { title: 'Full report', text: 'Every finding, with effort estimates and an order of fixes, set by a Sphere engineer.', here: false },
 ];
 
