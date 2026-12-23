@@ -1,6 +1,7 @@
 import type { Category, DemoData, PlannedFinding, PreviewResult } from '@lhs/contracts';
 import { CATEGORIES, DemoDataSchema } from '@lhs/contracts';
 import raw from './data/demo-data.json';
+import { findingSlug } from './paths';
 
 /**
  * Precomputed sample results for the fictional company Harborline Supplies.
@@ -13,8 +14,9 @@ export const summary = report.summary;
 /** Findings in ranked order. */
 export const findings: PlannedFinding[] = report.findings;
 
-export function findingById(id: string): PlannedFinding | undefined {
-  return findings.find((f) => f.id === id);
+/** Finds a finding by its address part, or by its raw id so older links keep working. */
+export function findingById(idOrSlug: string): PlannedFinding | undefined {
+  return findings.find((f) => findingSlug(f.id) === idOrSlug || f.id === idOrSlug);
 }
 
 export function isCategory(id: string | undefined): id is Category {
@@ -30,4 +32,4 @@ export const previewResult: PreviewResult = {
 
 export const systems: string[] = [...new Set(findings.flatMap((f) => f.affectedSystems))].sort();
 
-export const findingPath = (id: string) => `/findings/${encodeURIComponent(id)}`;
+export const findingPath = (id: string) => `/findings/${findingSlug(id)}`;
