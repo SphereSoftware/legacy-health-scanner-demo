@@ -66,7 +66,7 @@ export function Layout() {
         </p>
         <p>
           © Sphere Inc. Product names belong to their owners. No endorsement is implied.{' '}
-          <a href={links.privacy} target="_blank" rel="noopener noreferrer">Privacy</a>
+          <Link to="/privacy">Privacy</Link>
         </p>
       </SiteFooter>
       <ScrollRestoration />

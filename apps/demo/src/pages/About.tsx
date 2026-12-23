@@ -1,5 +1,5 @@
 import { ScoreMethod } from '@lhs/ui';
-import { links } from '../config/links';
+import { Link } from 'react-router';
 import { PageHeading } from '../Layout';
 import { demo, summary } from '../data';
 
@@ -31,7 +31,7 @@ export function About() {
           <li>Passwords and keys in a configuration file are recorded as present, and their values are never kept or shown.</li>
           <li>Nothing is sent to Sphere unless you choose to send a saved summary.</li>
         </ul>
-        <p><a href={links.privacy} target="_blank" rel="noopener noreferrer">Sphere privacy information<span className="sr-only"> (opens in a new tab)</span></a></p>
+        <p><Link to="/privacy">Read the full privacy notice</Link></p>
       </section>
 
       <section aria-labelledby="repo-heading" className="space-y-3 text-sm leading-relaxed">

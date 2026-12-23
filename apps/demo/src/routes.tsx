@@ -7,6 +7,7 @@ import { Findings } from './pages/Findings';
 import { NotFound } from './pages/NotFound';
 import { Overview } from './pages/Overview';
 import { Preview } from './pages/Preview';
+import { Privacy } from './pages/Privacy';
 import { Report } from './pages/Report';
 import { Score } from './pages/Score';
 
@@ -22,6 +23,7 @@ export const routes: RouteObject[] = [
       { path: 'preview', Component: Preview },
       { path: 'report', Component: Report },
       { path: 'about', Component: About },
+      { path: 'privacy', Component: Privacy },
       { path: '*', Component: NotFound },
     ],
   },

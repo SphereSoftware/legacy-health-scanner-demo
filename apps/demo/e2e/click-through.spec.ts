@@ -90,7 +90,7 @@ test('unknown pages show not found inside the app', async ({ page }) => {
 
 test('the page does not scroll sideways at 360px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  for (const path of ['./', './score', './findings', './preview', './report', './about']) {
+  for (const path of ['./', './score', './findings', './preview', './report', './about', './privacy']) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);

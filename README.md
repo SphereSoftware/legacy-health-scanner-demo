@@ -66,6 +66,8 @@ Products are matched by exact name. Anything the scanner does not recognize is s
 - The preview runs on your own computer. Your files are read in memory and never leave it.
 - Passwords and keys are recorded as present. Their values are never kept or shown.
 
+The full privacy notice is the demo's Privacy page (`/privacy`).
+
 ## Limits
 
 The result is an automated first look based on the files provided. It is not a security audit.

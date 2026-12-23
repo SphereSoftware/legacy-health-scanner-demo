@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Finding, PreviewResult, ScanSummary } from '@lhs/contracts';
-import { CategoryTiles, FindingCard, PreviewResultView, ResultNotes, ScoreSummary, SeverityBadge, withUtm } from '../src';
+import { CategoryTiles, FindingCard, PreviewResultView, PRIVACY_CONTACT, PrivacyNotice, ResultNotes, ScoreSummary, SeverityBadge, Wordmark, withUtm } from '../src';
 
 const summary: ScanSummary = {
   scannedAt: '2026-12-23T12:00:00.000Z', lifecycleDataDate: '2026-12-23', systemCount: 5, score: 34, band: 'critical',
@@ -121,5 +121,26 @@ describe('PreviewResultView', () => {
   it('uses the singular for one hidden finding', () => {
     render(<PreviewResultView result={result(5, 1)} fullReportUrl="https://example.com" />);
     expect(screen.getByRole('heading', { name: '1 more finding in the full report' })).toBeTruthy();
+  });
+});
+
+describe('Wordmark', () => {
+  it('shows the Sphere logo as an image named Sphere, with the product name as text', () => {
+    render(<Wordmark />);
+    const logo = screen.getByRole('img', { name: 'Sphere' });
+    expect(logo.tagName.toLowerCase()).toBe('svg');
+    expect(logo.querySelectorAll('path').length).toBeGreaterThan(0);
+    expect(screen.getByText('Legacy Health Scanner')).toBeTruthy();
+  });
+});
+
+describe('PrivacyNotice', () => {
+  it('covers the demo, the preview, links and a contact, and links to the company policy', () => {
+    render(<PrivacyNotice companyPolicyUrl="https://example.com/privacy" />);
+    for (const name of ['In short', 'The demo', 'The preview', 'Links to Sphere', 'Questions']) {
+      expect(screen.getByRole('heading', { name })).toBeTruthy();
+    }
+    expect(screen.getByRole('link', { name: /Sphere privacy policy/ }).getAttribute('href')).toBe('https://example.com/privacy');
+    expect(screen.getByRole('link', { name: PRIVACY_CONTACT }).getAttribute('href')).toBe(`mailto:${PRIVACY_CONTACT}`);
   });
 });

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { SphereLogo } from './SphereLogo';
 
 export function ButtonLink({ href, children, variant = 'primary', external = false }: {
   href: string;
@@ -21,7 +22,7 @@ export function ButtonLink({ href, children, variant = 'primary', external = fal
   );
 }
 
-/** Product header. The Sphere name is text until logo files are supplied. */
+/** Product header with the Sphere logo and product name. */
 export function SiteHeader({ homeLink, badge, nav, action }: {
   homeLink: ReactNode;
   badge?: ReactNode;
@@ -40,12 +41,12 @@ export function SiteHeader({ homeLink, badge, nav, action }: {
   );
 }
 
-/** Text logo. */
+/** The official Sphere logo, followed by the product name in text. */
 export function Wordmark({ product = 'Legacy Health Scanner' }: { product?: string }) {
   return (
-    <span className="flex items-baseline gap-2">
-      <span className="text-lg font-bold tracking-tight text-ink">Sphere</span>
-      <span className="font-accent text-base italic text-ink-muted">{product}</span>
+    <span className="flex items-center gap-3">
+      <SphereLogo className="h-5 w-auto sm:h-6" />
+      <span className="border-l border-surface-3 pl-3 font-accent text-base italic text-ink-muted">{product}</span>
     </span>
   );
 }

@@ -21,6 +21,7 @@ const SCREENS: [string, string][] = [
   ['/preview', 'The preview, on your own files'],
   ['/report', 'Every finding, with an order of fixes'],
   ['/about', 'How the scanner works'],
+  ['/privacy', 'Privacy notice'],
 ];
 
 describe('demo data', () => {
@@ -119,5 +120,22 @@ describe('findings filters', () => {
   it('says so when nothing matches', () => {
     renderAt('/findings?q=no-such-thing');
     expect(screen.getByText('No findings match these filters.')).toBeTruthy();
+  });
+});
+
+describe('branding and privacy', () => {
+  it('shows the Sphere logo in the header', () => {
+    renderAt('/');
+    expect(within(screen.getByRole('banner')).getByRole('img', { name: 'Sphere' })).toBeTruthy();
+  });
+
+  it('links the footer to the privacy notice, which links to the company policy', () => {
+    renderAt('/');
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy');
+    renderAt('/privacy');
+    const policy = screen.getAllByRole('link', { name: /Sphere privacy policy/ })[0];
+    expect(policy?.getAttribute('href')).toMatch(/^https:\/\/www\.sphereinc\.com\/privacy\?utm_source=github/);
+    expect(screen.getAllByText(/No cookies, no analytics/).length).toBeGreaterThan(0);
   });
 });

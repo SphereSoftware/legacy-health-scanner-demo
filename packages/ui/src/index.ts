@@ -12,4 +12,6 @@ export { ResultNotes } from './components/ResultNotes';
 export { ScoreMethod } from './components/ScoreMethod';
 export { ButtonLink, SampleDataLabel, SiteFooter, SiteHeader, Wordmark } from './components/Chrome';
 export { PreviewResultView } from './components/PreviewResultView';
+export { PRIVACY_CONTACT, PRIVACY_NOTICE_UPDATED, PrivacyNotice } from './components/PrivacyNotice';
+export { SphereLogo } from './components/SphereLogo';
 export type { PreviewResultViewProps } from './components/PreviewResultView';
