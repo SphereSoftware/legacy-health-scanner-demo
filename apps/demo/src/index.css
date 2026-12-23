@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@lhs/ui/theme.css";
+
+/* Let Tailwind see the classes used in the shared components. */
+@source "../../../packages/ui/src";

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Request access to the preview
+    url: https://www.sphereinc.com/services/platform-reboot?utm_source=github&utm_medium=demo&utm_campaign=legacy-health-scanner#contact-form
+    about: The scanner is not in this repository. Ask Sphere for the preview.

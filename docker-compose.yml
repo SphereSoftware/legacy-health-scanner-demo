@@ -1,0 +1,10 @@
+services:
+  demo:
+    build: .
+    ports:
+      # Set DEMO_PORT to use another port, for example DEMO_PORT=8090 docker compose up
+      - "127.0.0.1:${DEMO_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped

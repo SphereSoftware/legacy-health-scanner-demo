@@ -1,0 +1,734 @@
+{
+  "report": {
+    "summary": {
+      "scannedAt": "2026-12-23T12:00:00.000Z",
+      "lifecycleDataDate": "2026-12-23",
+      "systemCount": 5,
+      "score": 34,
+      "band": "critical",
+      "categories": [
+        {
+          "category": "platform",
+          "score": 33,
+          "findingCount": 9
+        },
+        {
+          "category": "dependencies",
+          "score": 6,
+          "findingCount": 2
+        },
+        {
+          "category": "security",
+          "score": 34,
+          "findingCount": 6
+        },
+        {
+          "category": "architecture",
+          "score": 53,
+          "findingCount": 3
+        },
+        {
+          "category": "delivery",
+          "score": 68,
+          "findingCount": 3
+        }
+      ],
+      "checksRun": 10,
+      "checksTotal": 10,
+      "checksSkipped": [],
+      "findingCounts": {
+        "critical": 5,
+        "high": 8,
+        "medium": 9,
+        "low": 1
+      },
+      "unrecognized": [
+        {
+          "product": "ZebraLink Bridge",
+          "version": "3.2",
+          "system": "Reporting Jobs"
+        }
+      ],
+      "skippedRows": [],
+      "notices": []
+    },
+    "findings": [
+      {
+        "id": "R2:windows-server:2008-r2-sp1",
+        "checkId": "R2",
+        "category": "platform",
+        "severity": "critical",
+        "title": "Windows Server 2008 R2 is out of support",
+        "whyItMatters": "Regular support ended on 14 January 2020, and paid updates ended on 10 January 2023. New security flaws will no longer be fixed by Microsoft.",
+        "nextStep": "Move Warehouse Desk to a supported Windows Server release.",
+        "affectedSystems": [
+          "Warehouse Desk"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 7",
+            "detail": "Warehouse Desk, Application server: Windows Server 2008 R2"
+          }
+        ],
+        "confidence": "confirmed",
+        "supportEnded": "2020-01-14",
+        "effort": "M",
+        "wave": 4,
+        "order": 21,
+        "dependsOn": [
+          "M1:legacy:visual-basic-6"
+        ]
+      },
+      {
+        "id": "R1:dotnetfx:4.5.2",
+        "checkId": "R1",
+        "category": "platform",
+        "severity": "critical",
+        "title": ".NET Framework 4.5.2 is out of support",
+        "whyItMatters": "Support ended on 26 April 2022. New security flaws will no longer be fixed by Microsoft.",
+        "nextStep": "Move Order Portal to a supported .NET Framework release.",
+        "affectedSystems": [
+          "Order Portal"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 2",
+            "detail": "Order Portal, Web app runtime: .NET Framework 4.5.2"
+          }
+        ],
+        "confidence": "confirmed",
+        "supportEnded": "2022-04-26",
+        "effort": "XL",
+        "wave": 3,
+        "order": 14,
+        "dependsOn": []
+      },
+      {
+        "id": "R3:mssqlserver:11.0-sp4",
+        "checkId": "R3",
+        "category": "platform",
+        "severity": "critical",
+        "title": "SQL Server 2012 is out of support",
+        "whyItMatters": "Regular support ended on 12 July 2022, and paid updates ended on 8 July 2025. New security flaws will no longer be fixed by Microsoft. No service pack was given, so the scanner assumed SP4, the latest one. Please confirm the service pack.",
+        "nextStep": "Move Warehouse Desk to a supported SQL Server release.",
+        "affectedSystems": [
+          "Warehouse Desk"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 8",
+            "detail": "Warehouse Desk, Database: SQL Server 2012"
+          }
+        ],
+        "confidence": "needs-confirmation",
+        "supportEnded": "2022-07-12",
+        "effort": "M",
+        "wave": 2,
+        "order": 13,
+        "dependsOn": []
+      },
+      {
+        "id": "R2:windows-server:2012-r2",
+        "checkId": "R2",
+        "category": "platform",
+        "severity": "critical",
+        "title": "Windows Server 2012 R2 is out of support",
+        "whyItMatters": "Regular support ended on 10 October 2023, and paid updates ended on 13 October 2026. New security flaws will no longer be fixed by Microsoft.",
+        "nextStep": "Move Order Portal to a supported Windows Server release.",
+        "affectedSystems": [
+          "Order Portal"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 3",
+            "detail": "Order Portal, Web server: Windows Server 2012 R2"
+          }
+        ],
+        "confidence": "confirmed",
+        "supportEnded": "2023-10-10",
+        "effort": "M",
+        "wave": 2,
+        "order": 11,
+        "dependsOn": []
+      },
+      {
+        "id": "R5:angularjs:1.8",
+        "checkId": "R5",
+        "category": "dependencies",
+        "severity": "critical",
+        "title": "AngularJS 1.8 is out of support",
+        "whyItMatters": "Support ended on 31 December 2021. New security flaws will no longer be fixed by Google.",
+        "nextStep": "Move Customer Dashboard to a supported AngularJS release.",
+        "affectedSystems": [
+          "Customer Dashboard"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 12",
+            "detail": "Customer Dashboard, Front end: AngularJS 1.8"
+          }
+        ],
+        "confidence": "confirmed",
+        "supportEnded": "2021-12-31",
+        "effort": "L",
+        "wave": 3,
+        "order": 19,
+        "dependsOn": []
+      },
+      {
+        "id": "R3:mssqlserver:12.0-sp3",
+        "checkId": "R3",
+        "category": "platform",
+        "severity": "high",
+        "title": "SQL Server 2014 SP3 is out of regular support",
+        "whyItMatters": "Regular support ended on 9 July 2024. Paid extended updates are available until 12 July 2027, but only if you pay for them. Without them, new security flaws are not fixed.",
+        "nextStep": "Check whether you pay for extended updates, and plan the move of Order Portal to a supported release.",
+        "affectedSystems": [
+          "Order Portal"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 4",
+            "detail": "Order Portal, Database: SQL Server 2014 SP3"
+          }
+        ],
+        "confidence": "confirmed",
+        "supportEnded": "2024-07-09",
+        "effort": "M",
+        "wave": 2,
+        "order": 12,
+        "dependsOn": []
+      },
+      {
+        "id": "R1:dotnet:8",
+        "checkId": "R1",
+        "category": "platform",
+        "severity": "high",
+        "title": ".NET 8 is out of support",
+        "whyItMatters": "Support ended on 10 November 2026. New security flaws will no longer be fixed by Microsoft.",
+        "nextStep": "Move Billing API to a supported .NET release.",
+        "affectedSystems": [
+          "Billing API"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 9",
+            "detail": "Billing API, Service runtime: .NET 8"
+          }
+        ],
+        "confidence": "confirmed",
+        "supportEnded": "2026-11-10",
+        "effort": "S",
+        "wave": 2,
+        "order": 9,
+        "dependsOn": []
+      },
+      {
+        "id": "R4:windows-server:2016",
+        "checkId": "R4",
+        "category": "platform",
+        "severity": "high",
+        "title": "Windows Server 2016 support ends on 12 January 2027",
+        "whyItMatters": "Support ends in 20 days. After that, new security flaws will no longer be fixed by Microsoft. Paid updates are listed until 8 January 2030.",
+        "nextStep": "Plan the move of Billing API to a supported Windows Server release before 12 January 2027.",
+        "affectedSystems": [
+          "Billing API"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 10",
+            "detail": "Billing API, Web server: Windows Server 2016"
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "M",
+        "wave": 2,
+        "order": 8,
+        "dependsOn": []
+      },
+      {
+        "id": "M1:legacy:visual-basic-6",
+        "checkId": "M1",
+        "category": "architecture",
+        "severity": "high",
+        "title": "Visual Basic 6 has no direct upgrade path",
+        "whyItMatters": "Visual Basic 6 has had no development tools support since 2008. Code must be rewritten, not upgraded, so the work grows the longer it waits.",
+        "nextStep": "Decide whether to replace or rewrite this application, and plan it as a project of its own.",
+        "affectedSystems": [
+          "Warehouse Desk"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 6",
+            "detail": "Warehouse Desk, Desktop client: Visual Basic 6 6.0"
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "XL",
+        "wave": 4,
+        "order": 20,
+        "dependsOn": []
+      },
+      {
+        "id": "R5:jquery:1",
+        "checkId": "R5",
+        "category": "dependencies",
+        "severity": "high",
+        "title": "jQuery 1.12.4 is out of support",
+        "whyItMatters": "The jQuery project no longer supports this release, and no end date is published. New security flaws will not be fixed.",
+        "nextStep": "Move Order Portal to a supported jQuery release.",
+        "affectedSystems": [
+          "Order Portal"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 5",
+            "detail": "Order Portal, Front end: jQuery 1.12.4"
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "M",
+        "wave": 3,
+        "order": 18,
+        "dependsOn": []
+      },
+      {
+        "id": "S1:app-setting-secret",
+        "checkId": "S1",
+        "category": "security",
+        "severity": "high",
+        "title": "A secret is stored in clear text in app settings",
+        "whyItMatters": "Keys, tokens and passwords in this file can be read by anyone with access to the server, its backups or the source repository.",
+        "nextStep": "Move these values to a secret store, then replace the keys with new ones.",
+        "affectedSystems": [],
+        "evidence": [
+          {
+            "source": "harborline-web.config",
+            "location": "configuration/appSettings/add[@key='PaymentApiKey']",
+            "detail": "Setting \"PaymentApiKey\" has a value (value not shown)."
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "S",
+        "wave": 1,
+        "order": 4,
+        "dependsOn": []
+      },
+      {
+        "id": "S1:connection-string-password",
+        "checkId": "S1",
+        "category": "security",
+        "severity": "high",
+        "title": "A password is stored in clear text in a connection string",
+        "whyItMatters": "Anyone who can read this file, or a copy or backup of it, can sign in to the database with this password.",
+        "nextStep": "Move the password to a secret store or use integrated sign-in, then change the password.",
+        "affectedSystems": [],
+        "evidence": [
+          {
+            "source": "harborline-web.config",
+            "location": "configuration/connectionStrings/add[@name='OrdersDb']",
+            "detail": "Connection string \"OrdersDb\" contains a password (value not shown)."
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "S",
+        "wave": 1,
+        "order": 3,
+        "dependsOn": []
+      },
+      {
+        "id": "S2:custom-errors-off",
+        "checkId": "S2",
+        "category": "security",
+        "severity": "high",
+        "title": "Detailed error pages are shown to visitors",
+        "whyItMatters": "When something fails, visitors see technical details such as file paths and code. This helps an attacker plan the next step.",
+        "nextStep": "Set customErrors to \"RemoteOnly\" or \"On\" in the production configuration.",
+        "affectedSystems": [],
+        "evidence": [
+          {
+            "source": "harborline-web.config",
+            "location": "configuration/system.web/customErrors/@mode",
+            "detail": "customErrors mode is \"Off\"."
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "S",
+        "wave": 1,
+        "order": 1,
+        "dependsOn": []
+      },
+      {
+        "id": "O1:no-automated-tests",
+        "checkId": "O1",
+        "category": "delivery",
+        "severity": "medium",
+        "title": "3 systems have no automated tests",
+        "whyItMatters": "Without automated tests, every upgrade must be checked by hand. This makes changes slower and riskier.",
+        "nextStep": "Add automated tests for the most used paths in Order Portal, Warehouse Desk and Reporting Jobs before upgrading them.",
+        "affectedSystems": [
+          "Order Portal",
+          "Warehouse Desk",
+          "Reporting Jobs"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 2",
+            "detail": "Order Portal: automated_tests is \"no\""
+          },
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 6",
+            "detail": "Warehouse Desk: automated_tests is \"no\""
+          },
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 15",
+            "detail": "Reporting Jobs: automated_tests is \"no\""
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "M",
+        "wave": 2,
+        "order": 10,
+        "dependsOn": []
+      },
+      {
+        "id": "O1:no-recent-release",
+        "checkId": "O1",
+        "category": "delivery",
+        "severity": "medium",
+        "title": "2 systems have had no release in more than two years",
+        "whyItMatters": "A system that has not been released in a long time often has no working build or release process. The first change will be the hardest.",
+        "nextStep": "Confirm that Order Portal and Warehouse Desk can still be built and released, before an urgent fix is needed.",
+        "affectedSystems": [
+          "Order Portal",
+          "Warehouse Desk"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 2",
+            "detail": "Order Portal: last release 2024-03-18"
+          },
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 6",
+            "detail": "Warehouse Desk: last release 2019-06-02"
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "S",
+        "wave": 4,
+        "order": 22,
+        "dependsOn": [
+          "R1:dotnetfx:4.5.2",
+          "M1:legacy:visual-basic-6"
+        ]
+      },
+      {
+        "id": "O1:no-owner",
+        "checkId": "O1",
+        "category": "delivery",
+        "severity": "medium",
+        "title": "Warehouse Desk has no named owner",
+        "whyItMatters": "When nobody owns a system, upgrades and security fixes have no one to plan or approve them.",
+        "nextStep": "Name an owning team for Warehouse Desk.",
+        "affectedSystems": [
+          "Warehouse Desk"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 6",
+            "detail": "Warehouse Desk: owner is empty"
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "S",
+        "wave": 1,
+        "order": 7,
+        "dependsOn": []
+      },
+      {
+        "id": "R1:config-target:4.5.2",
+        "checkId": "R1",
+        "category": "platform",
+        "severity": "medium",
+        "title": "The configuration targets .NET Framework 4.5.2, which is out of support",
+        "whyItMatters": "The app is built for .NET Framework 4.5.2, whose support ended on 26 April 2022. The target is not proof of the installed runtime: a newer 4.x runtime may be running this app.",
+        "nextStep": "Confirm which .NET Framework runtime runs this app, then retarget it to a supported release such as 4.8.1.",
+        "affectedSystems": [],
+        "evidence": [
+          {
+            "source": "harborline-web.config",
+            "location": "configuration/system.web/httpRuntime/@targetFramework",
+            "detail": "targetFramework is 4.5.2"
+          }
+        ],
+        "confidence": "needs-confirmation",
+        "supportEnded": "2022-04-26",
+        "effort": "S",
+        "wave": 3,
+        "order": 15,
+        "dependsOn": [
+          "R1:dotnetfx:4.5.2"
+        ]
+      },
+      {
+        "id": "R4:mssqlserver:14.0",
+        "checkId": "R4",
+        "category": "platform",
+        "severity": "medium",
+        "title": "SQL Server 2017 support ends on 12 October 2027",
+        "whyItMatters": "Support ends in 293 days. After that, new security flaws will no longer be fixed by Microsoft.",
+        "nextStep": "Plan the move of Reporting Jobs to a supported SQL Server release before 12 October 2027.",
+        "affectedSystems": [
+          "Reporting Jobs"
+        ],
+        "evidence": [
+          {
+            "source": "harborline-inventory.csv",
+            "location": "line 17",
+            "detail": "Reporting Jobs, Database: SQL Server 2017"
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "M",
+        "wave": 4,
+        "order": 23,
+        "dependsOn": []
+      },
+      {
+        "id": "M1:config-wcf-services",
+        "checkId": "M1",
+        "category": "architecture",
+        "severity": "medium",
+        "title": "The app hosts a WCF service",
+        "whyItMatters": "Modern .NET does not include WCF server hosting. CoreWCF is an option, or the services can move to gRPC or HTTP APIs.",
+        "nextStep": "Choose CoreWCF or a new API style for these services as part of the upgrade plan.",
+        "affectedSystems": [],
+        "evidence": [
+          {
+            "source": "harborline-web.config",
+            "location": "configuration/system.serviceModel/services",
+            "detail": "1 service is defined."
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "L",
+        "wave": 3,
+        "order": 16,
+        "dependsOn": [
+          "R1:dotnetfx:4.5.2"
+        ]
+      },
+      {
+        "id": "S2:debug-mode",
+        "checkId": "S2",
+        "category": "security",
+        "severity": "medium",
+        "title": "Debug mode is on",
+        "whyItMatters": "Debug builds run slower, use more memory and can reveal more detail when errors occur.",
+        "nextStep": "Set compilation debug to \"false\" in the production configuration.",
+        "affectedSystems": [],
+        "evidence": [
+          {
+            "source": "harborline-web.config",
+            "location": "configuration/system.web/compilation/@debug",
+            "detail": "compilation debug is \"true\"."
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "S",
+        "wave": 1,
+        "order": 2,
+        "dependsOn": []
+      },
+      {
+        "id": "S3:forms-cookie-not-https",
+        "checkId": "S3",
+        "category": "security",
+        "severity": "medium",
+        "title": "The sign-in cookie is not restricted to HTTPS",
+        "whyItMatters": "Without this setting, the sign-in cookie can be sent over an unencrypted connection, where it can be copied.",
+        "nextStep": "Set requireSSL to \"true\" on the forms element and serve the site over HTTPS only.",
+        "affectedSystems": [],
+        "evidence": [
+          {
+            "source": "harborline-web.config",
+            "location": "configuration/system.web/authentication/forms",
+            "detail": "Forms authentication is used without requireSSL=\"true\"."
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "S",
+        "wave": 1,
+        "order": 6,
+        "dependsOn": []
+      },
+      {
+        "id": "S3:weak-machine-key",
+        "checkId": "S3",
+        "category": "security",
+        "severity": "medium",
+        "title": "The machine key uses weak algorithms",
+        "whyItMatters": "The machine key protects sign-in cookies and page state. Older algorithms make these easier to forge or read.",
+        "nextStep": "Use HMACSHA256 or stronger for validation and AES for decryption, then generate new keys.",
+        "affectedSystems": [],
+        "evidence": [
+          {
+            "source": "harborline-web.config",
+            "location": "configuration/system.web/machineKey",
+            "detail": "machineKey validation is SHA1 and decryption is 3DES."
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "S",
+        "wave": 1,
+        "order": 5,
+        "dependsOn": []
+      },
+      {
+        "id": "M1:config-session-state",
+        "checkId": "M1",
+        "category": "architecture",
+        "severity": "low",
+        "title": "Session state is stored outside the app",
+        "whyItMatters": "Session state in StateServer mode works differently on modern .NET and needs a planned replacement, such as a distributed cache.",
+        "nextStep": "Include session storage in the upgrade plan.",
+        "affectedSystems": [],
+        "evidence": [
+          {
+            "source": "harborline-web.config",
+            "location": "configuration/system.web/sessionState/@mode",
+            "detail": "sessionState mode is \"StateServer\"."
+          }
+        ],
+        "confidence": "confirmed",
+        "effort": "S",
+        "wave": 3,
+        "order": 17,
+        "dependsOn": [
+          "R1:dotnetfx:4.5.2"
+        ]
+      }
+    ],
+    "isSample": true
+  },
+  "method": {
+    "checks": [
+      {
+        "checkId": "R1",
+        "name": "Runtime out of support",
+        "category": "platform",
+        "weight": 15,
+        "input": "Inventory; configuration target framework"
+      },
+      {
+        "checkId": "R2",
+        "name": "Operating system out of support",
+        "category": "platform",
+        "weight": 15,
+        "input": "Inventory"
+      },
+      {
+        "checkId": "R3",
+        "name": "Database out of support",
+        "category": "platform",
+        "weight": 15,
+        "input": "Inventory"
+      },
+      {
+        "checkId": "R4",
+        "name": "Support ending within 12 months",
+        "category": "platform",
+        "weight": 10,
+        "input": "Inventory"
+      },
+      {
+        "checkId": "R5",
+        "name": "Library, framework or app server out of support",
+        "category": "dependencies",
+        "weight": 10,
+        "input": "Inventory"
+      },
+      {
+        "checkId": "S1",
+        "name": "Secrets in clear text",
+        "category": "security",
+        "weight": 10,
+        "input": "Configuration"
+      },
+      {
+        "checkId": "S2",
+        "name": "Unsafe production settings",
+        "category": "security",
+        "weight": 5,
+        "input": "Configuration"
+      },
+      {
+        "checkId": "S3",
+        "name": "Weak cryptography or cookie protection",
+        "category": "security",
+        "weight": 5,
+        "input": "Configuration"
+      },
+      {
+        "checkId": "M1",
+        "name": "Technology with no direct upgrade path",
+        "category": "architecture",
+        "weight": 10,
+        "input": "Inventory and configuration"
+      },
+      {
+        "checkId": "O1",
+        "name": "Delivery and ownership risk",
+        "category": "delivery",
+        "weight": 5,
+        "input": "Inventory"
+      }
+    ],
+    "points": {
+      "critical": 0,
+      "high": 25,
+      "medium": 60,
+      "low": 85,
+      "pass": 100
+    },
+    "criticalCap": 79,
+    "bands": [
+      {
+        "band": "healthy",
+        "min": 80,
+        "label": "Healthy"
+      },
+      {
+        "band": "needs-attention",
+        "min": 60,
+        "label": "Needs attention"
+      },
+      {
+        "band": "at-risk",
+        "min": 40,
+        "label": "At risk"
+      },
+      {
+        "band": "critical",
+        "min": 0,
+        "label": "Critical"
+      }
+    ]
+  }
+}

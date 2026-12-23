@@ -1,0 +1,21 @@
+name: Suggestion
+description: An idea to improve the demo or the checks.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use made-up examples. Do not include real details of your own systems. This issue is public.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your suggestion
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This issue contains no real details of my own systems.
+          required: true

@@ -1,0 +1,60 @@
+/*
+ * Sphere design tokens. Import after "tailwindcss" in each app.
+ * Fonts are bundled locally: no remote font requests (rule 3).
+ */
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/600.css";
+@import "@fontsource/dm-sans/700.css";
+@import "@fontsource/lora/400-italic.css";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-accent: "Lora", Georgia, serif;
+
+  /* Brand. White text only on brand-strong (5.6:1); brand alone is 4.1:1. */
+  --color-brand: #1677ff;
+  --color-brand-hover: #2893ff;
+  --color-brand-strong: #0a5ceb;
+  --color-brand-deep: #084cc4;
+
+  --color-ink: #1f2025;
+  --color-ink-muted: #6f7588;
+
+  --color-surface: #ffffff;
+  --color-surface-2: #f7f8f8;
+  --color-surface-3: #ededf1;
+  --color-tint: #edf8ff;
+
+  /* Status colors are fills and markers, never text on white. */
+  --color-success: #3bac52;
+  --color-warning: #ffb800;
+  --color-danger: #ff4d4f;
+
+  --radius-card: 8px;
+  --radius-pill: 32px;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-surface);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  a {
+    color: var(--color-brand-strong);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand-strong);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
