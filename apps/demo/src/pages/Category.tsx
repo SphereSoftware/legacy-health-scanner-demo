@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router';
-import { BAND_LABELS, BAND_STYLE, CATEGORY_DESCRIPTIONS, CATEGORY_LABELS, FindingCard, PLATFORM_LABELS, bandOf } from '@lhs/ui';
+import { BAND_STYLE, CATEGORY_DESCRIPTIONS, CATEGORY_LABELS, FindingCard, MINOR_ISSUES_NOTE, PLATFORM_LABELS, bandOf, categoryBandLabel } from '@lhs/ui';
 import { PageHeading, usePlatform } from '../Layout';
 import { demo, findingPath, findingsFor, isCategory, platformPath, sampleFor } from '../data';
 import { NotFound } from './NotFound';
@@ -25,9 +25,10 @@ export function Category() {
           ) : (
             <span className="flex items-baseline gap-2">
               <span className={`text-5xl font-semibold tabular-nums ${style.ink}`}>{score.score}</span>
-              <span className={`font-semibold ${style.ink}`}>{BAND_LABELS[band]}</span>
+              <span className={`font-semibold ${style.ink}`}>{categoryBandLabel(band, score.findingCount)}</span>
             </span>
           )}
+          {band === 'healthy' && (score?.findingCount ?? 0) > 0 && <span className="mt-2 block max-w-sm text-sm">{MINOR_ISSUES_NOTE}</span>}
         </p>
         <div className="text-sm">
           <p className="text-ink-muted">Checks in this category</p>

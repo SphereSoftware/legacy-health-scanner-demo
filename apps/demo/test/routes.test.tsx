@@ -29,7 +29,7 @@ const SCREENS: [string, string][] = [
   ['/netsuite/findings', 'Findings'],
   [findingPath('salesforce', first('salesforce').id), first('salesforce').title],
   ['/sap/preview', 'The preview, on your own export'],
-  ['/dynamics365/report', 'Every finding, with an order of fixes'],
+  ['/dynamics365/report', 'Quillmont Field Services: Dynamics 365'],
   ['/about', 'How the scanner works'],
   ['/privacy', 'Privacy notice'],
 ];
@@ -105,7 +105,7 @@ describe('screens', () => {
   it('shows a category with its colored score and findings', () => {
     renderAt('/salesforce/categories/custom-code');
     const region = screen.getByRole('region', { name: 'Category score' });
-    expect(region.className).toContain('bg-band-critical-tint');
+    expect(region.className).toContain('bg-band-at-risk-tint');
     const count = findingsFor('salesforce').filter((f) => f.category === 'custom-code').length;
     expect(screen.getByRole('heading', { name: `${count} findings` })).toBeTruthy();
   });
@@ -135,11 +135,28 @@ describe('screens', () => {
     expect(screen.getByRole('heading', { name: /Metadata API retrieve/ })).toBeTruthy();
   });
 
-  it('shows the four waves of the platform plan on the report', () => {
+  it('shows the written report for the platform, with no time estimates', () => {
     renderAt('/sap/report');
-    for (const w of sampleFor('sap').waves) expect(screen.getByRole('heading', { name: `${w.wave}. ${w.title}` })).toBeTruthy();
-    expect(screen.getByText(/Illustrative estimates/)).toBeTruthy();
-    expect(screen.getAllByRole('row')).toHaveLength(findingsFor('sap').length + 4);
+    const { writeup } = sampleFor('sap');
+    expect(screen.getByRole('heading', { name: 'In short' })).toBeTruthy();
+    writeup.sections.forEach((s, i) => expect(screen.getByRole('heading', { name: `${i + 1}. ${s.title}` })).toBeTruthy());
+    expect(screen.getByRole('heading', { name: 'What can wait' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'What we would leave alone' })).toBeTruthy();
+    expect(screen.getByText(/Worked example\. Sample data shown\./)).toBeTruthy();
+    expect(screen.queryByText(/weeks/)).toBeNull();
+    expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  it('links each part of the report to the findings behind it', () => {
+    renderAt('/salesforce/report');
+    expect(screen.getByText('The 3 findings behind this')).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: /policies/ }).length).toBeGreaterThan(0);
+  });
+
+  it('says on the overview that the sample covers only part of the system', () => {
+    renderAt('/salesforce');
+    expect(screen.getByText(/covers only part of the system/)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Three steps' })).toBeNull();
   });
 
   it('shows the scoring method per platform on the about page', () => {

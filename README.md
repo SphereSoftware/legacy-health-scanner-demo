@@ -3,13 +3,14 @@
 **[View live demo →](https://spheresoftware.github.io/legacy-health-scanner-demo/)**
 
 > **Demo: sample data.** This is a click-through demo with fictional companies. The scanner is not in
-> this repository; it is available on request.
+> this repository; it is available on request. The sample exports cover only part of each system, so
+> the counts are smaller than a real system would show.
 
 How outdated and over-customized is your CRM or ERP? The Legacy Health Scanner by Sphere reads one
 export from **Salesforce, Microsoft Dynamics 365, SAP ECC or Oracle NetSuite** and gives a health score,
 four problem areas and the findings to fix first.
 
-![A walkthrough of the demo: the health score of a fictional Salesforce company, the SAP sample, the top findings, one finding with its business effect, and the order of fixes in the full report](docs/walkthrough.gif)
+![A walkthrough of the demo: the health score of a fictional Salesforce company, the SAP sample, the top findings, one finding with its business effect, and the written sample full report](docs/walkthrough.gif)
 
 ## What the tool answers
 
@@ -19,7 +20,7 @@ engineer can check and a next step.
 
 | Area | What it looks for |
 |---|---|
-| **Custom code** | Code and automation on retired API versions or deprecated tools; several automation tools acting on one record type |
+| **Custom code** | Code and automation that use retired or deprecated features; several automation tools acting on one record type |
 | **Unused fields** | Custom fields, objects, tables and code that nothing uses |
 | **Outdated integrations** | Connections on retired or deprecated interfaces; connections without encryption |
 | **Security** | Secrets stored in clear text; broad administrator access; integrations that sign in with a password |
@@ -54,8 +55,8 @@ Other commands: `pnpm test` (unit tests), `pnpm e2e` (browser tests), `pnpm buil
 3. You get a download link for the preview, which runs on your own computer on one export and shows your
    score and top five findings.
 
-After the preview you can ask for the full report, free of charge: every finding, with effort
-estimates and a recommended order of fixes, set by a Sphere engineer.
+After the preview you can ask for the full report: every finding, with effort estimates and a
+recommended order of fixes, set by a Sphere engineer.
 
 ## Privacy
 

@@ -72,7 +72,8 @@ test('full demo click-through makes no outside requests', async ({ page }) => {
   await expectChrome(page);
 
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Full report' }).click();
-  await expect(page.getByText(/Illustrative estimates/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'In short' })).toBeVisible();
+  await expect(page.getByText(/Worked example\. Sample data shown\./)).toBeVisible();
   await expectChrome(page);
 
   await page.getByRole('navigation', { name: 'Platform' }).getByRole('link', { name: 'NetSuite' }).click();

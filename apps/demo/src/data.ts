@@ -1,4 +1,4 @@
-import type { Category, DemoData, DemoSample, Platform, PlannedFinding, PreviewResult } from '@lhs/contracts';
+import type { Category, DemoData, DemoSample, Platform, Finding, PreviewResult } from '@lhs/contracts';
 import { CATEGORIES, DemoDataSchema, PLATFORMS } from '@lhs/contracts';
 import raw from './data/demo-data.json';
 import { findingSlug } from './paths';
@@ -10,6 +10,9 @@ import { findingSlug } from './paths';
 export const demo: DemoData = DemoDataSchema.parse(raw);
 
 export const DEFAULT_PLATFORM: Platform = 'salesforce';
+
+/** The samples are small on purpose. Said beside them, so the counts are not read as a whole system. */
+export const SAMPLE_SCOPE = 'The sample export covers only part of the system, so a real system of this age would show far more fields and code.';
 
 export function isPlatform(id: string | undefined): id is Platform {
   return (PLATFORMS as readonly string[]).includes(id ?? '');
@@ -26,10 +29,10 @@ export function sampleFor(platform: Platform): DemoSample {
 }
 
 /** Findings of one sample, in ranked order. */
-export const findingsFor = (platform: Platform): PlannedFinding[] => sampleFor(platform).report.findings;
+export const findingsFor = (platform: Platform): Finding[] => sampleFor(platform).report.findings;
 
 /** Finds a finding by its address part, or by its raw id. */
-export function findingById(platform: Platform, idOrSlug: string): PlannedFinding | undefined {
+export function findingById(platform: Platform, idOrSlug: string): Finding | undefined {
   return findingsFor(platform).find((f) => findingSlug(f.id) === idOrSlug || f.id === idOrSlug);
 }
 

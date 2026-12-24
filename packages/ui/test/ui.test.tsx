@@ -94,10 +94,16 @@ describe('components', () => {
     const card = (name: string) => screen.getByText(name).closest('div') as HTMLElement;
     expect(within(card('Custom code')).getByText('Critical')).toBeTruthy();
     expect(card('Custom code').className).toContain('bg-band-critical-tint');
-    expect(within(card('Unused fields')).getByText('Healthy')).toBeTruthy();
+    // 88 with two findings: high, but not "Healthy" above a list of findings.
+    expect(within(card('Unused fields')).getByText('Minor issues')).toBeTruthy();
     expect(card('Unused fields').className).toContain('bg-band-healthy-tint');
     expect(within(card('Security')).getByText('Not checked')).toBeTruthy();
     expect(screen.getByText('Outdated integrations')).toBeTruthy();
+  });
+
+  it('says "Healthy" for a high category score only when it has no findings', () => {
+    render(<CategoryCards categories={[{ category: 'unused-fields', score: 95, findingCount: 0 }, ...summary.categories.slice(1)]} />);
+    expect(screen.getByText('Healthy')).toBeTruthy();
   });
 
   it('leads a finding with its business effect, before any technical detail', () => {

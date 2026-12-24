@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Category, CategoryScore } from '@lhs/contracts';
-import { BAND_LABELS, CATEGORY_LABELS, CATEGORY_QUESTIONS } from '../labels';
+import { CATEGORY_LABELS, CATEGORY_QUESTIONS, categoryBandLabel } from '../labels';
 import { plural } from '../format';
 import { BAND_STYLE, bandOf } from './bands';
 
@@ -30,7 +30,7 @@ export function CategoryCards({ categories, renderLink, layout = 'row' }: Catego
             ) : (
               <span className="flex items-baseline gap-2">
                 <span className={`text-4xl font-semibold tabular-nums ${style.ink}`}>{c.score}</span>
-                <span className={`text-sm font-semibold ${style.ink}`}>{BAND_LABELS[band]}</span>
+                <span className={`text-sm font-semibold ${style.ink}`}>{categoryBandLabel(band, c.findingCount)}</span>
               </span>
             )}
             <span className="text-sm text-ink-muted">{CATEGORY_QUESTIONS[c.category]}</span>

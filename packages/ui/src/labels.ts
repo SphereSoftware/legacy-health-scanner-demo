@@ -1,4 +1,4 @@
-import type { Band, Category, EffectArea, Effort, Platform, Severity } from '@lhs/contracts';
+import type { Band, Category, EffectArea, Platform, Severity } from '@lhs/contracts';
 
 export const SEVERITY_LABELS: Record<Severity, string> = {
   critical: 'Critical',
@@ -77,17 +77,21 @@ export const BAND_LABELS: Record<Band, string> = {
   critical: 'Critical',
 };
 
+/**
+ * The band word for one category. A high score with findings still in it says "Minor issues", not
+ * "Healthy", so a card never reads "Healthy" above a list of findings.
+ */
+export function categoryBandLabel(band: Band, findingCount: number): string {
+  return band === 'healthy' && findingCount > 0 ? 'Minor issues' : BAND_LABELS[band];
+}
+
+/** Said under a high category score that still has findings. */
+export const MINOR_ISSUES_NOTE = 'The score stays high because these findings carry little weight. They are still worth clearing before an upgrade or a migration.';
+
 export const EFFECT_LABELS: Record<EffectArea, string> = {
   cost: 'Cost',
   risk: 'Risk',
   'daily-work': 'Daily work',
-};
-
-export const EFFORT_LABELS: Record<Effort, string> = {
-  S: 'Up to 2 weeks',
-  M: '2 to 6 weeks',
-  L: '6 to 12 weeks',
-  XL: 'More than 12 weeks',
 };
 
 export const SAMPLE_LABEL = 'Demo: sample data';

@@ -23,7 +23,7 @@ export const DEFAULT_FULL_REPORT_NOTE = 'Nothing is sent automatically. You can 
 
 /**
  * The preview result screen, shared by the demo's preview page and the preview app.
- * Shows what it hides as a real count (rule 7).
+ * Shows what it hides as a real count, never the hidden findings themselves.
  */
 export function PreviewResultView({ result, fullReportUrl, actions, renderCategoryLink, note = DEFAULT_FULL_REPORT_NOTE }: PreviewResultViewProps) {
   const { summary, topFindings, hiddenFindingCount } = result;
@@ -57,8 +57,8 @@ export function PreviewResultView({ result, fullReportUrl, actions, renderCatego
         </h2>
         <p className="mt-2 text-sm">
           {hiddenFindingCount > 0
-            ? 'The full report lists every finding, with effort estimates and a recommended order of fixes, set by a Sphere engineer. It is free of charge.'
-            : 'The full report adds effort estimates and a recommended order of fixes, set by a Sphere engineer after a review. It is free of charge.'}
+            ? 'The full report lists every finding, with effort estimates and a recommended order of fixes, set by a Sphere engineer.'
+            : 'The full report adds effort estimates and a recommended order of fixes, set by a Sphere engineer after a review.'}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <ButtonLink href={fullReportUrl} external>Get the full report</ButtonLink>

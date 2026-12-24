@@ -111,7 +111,7 @@ export function Layout() {
         }
       />
       {onPlatformPage && <PlatformBar platform={platform} />}
-      <main id="main" ref={main} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <main id="main" ref={main} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-8">
         <Outlet />
       </main>
       <SiteFooter>

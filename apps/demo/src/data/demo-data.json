@@ -7,28 +7,118 @@
         "industry": "Insurance",
         "about": "Sells home and motor policies through brokers, on Salesforce Sales Cloud and Service Cloud since 2012."
       },
-      "waves": [
-        {
-          "wave": 1,
-          "title": "Close exposed gaps",
-          "text": "Quick changes that protect customer data today: the stored key, plain http connections and full data access."
-        },
-        {
-          "wave": 2,
-          "title": "Move off retired features",
-          "text": "Code on retired API versions, and the workflow rules and processes that lost support at the end of 2025."
-        },
-        {
-          "wave": 3,
-          "title": "Simplify automation",
-          "text": "One automation tool per object, and fields nobody uses removed."
-        },
-        {
-          "wave": 4,
-          "title": "Retire what nobody uses",
-          "text": "Custom objects with nothing pointing to them, and their fields."
-        }
-      ],
+      "writeup": {
+        "inShort": [
+          "The trouble is concentrated in one place: policy renewals. Different teams have added to them since 2012, and nobody has a full picture of what runs when a policy is saved.",
+          "Close three security gaps first. Then rebuild renewals as one project. Most of the field cleanup can wait."
+        ],
+        "sections": [
+          {
+            "title": "Two connections and a key need attention this month",
+            "paragraphs": [
+              "The broker portal and the rating engine are both set up over plain http. An API key is also stored as readable text in a settings record."
+            ],
+            "notes": [
+              {
+                "label": "What we don't know",
+                "text": "Whether the rating engine address is still used. Your team believed it had moved, but the old entry is still there."
+              },
+              {
+                "label": "Next",
+                "text": "Confirm which addresses are live, switch those to https and remove the rest. Move the key to protected storage, then replace it."
+              },
+              {
+                "label": "Plan for",
+                "text": "The broker portal's supplier, who has to support https first."
+              }
+            ],
+            "findingIds": [
+              "I2:remote-site",
+              "I2:outbound-message",
+              "S1:clear-text"
+            ]
+          },
+          {
+            "title": "Renewals run in five places",
+            "paragraphs": [
+              "A trigger, a flow, a Process Builder process and two workflow rules all act on the policy record. Renewal_Notice and Policy_Renewal_Reminder both look like reminders. Your operations lead thought one had been switched off in 2021. Both are active.",
+              "Salesforce ended support for workflow rules and Process Builder on 31 December 2025. They still run, so this is a reason to plan, not to panic."
+            ],
+            "notes": [
+              {
+                "label": "What we don't know",
+                "text": "Whether brokers get both reminders. The export shows the setup, not what was sent."
+              },
+              {
+                "label": "Next",
+                "text": "Check ten recent renewals by hand. That tells us how urgent this is."
+              },
+              {
+                "label": "Plan for",
+                "text": "A lot of testing, because a policy message also goes to billing."
+              }
+            ],
+            "findingIds": [
+              "C2:policy-c",
+              "C1:sf-workflow-rules",
+              "C1:sf-process-builder",
+              "I1:sf-outbound-message"
+            ]
+          },
+          {
+            "title": "Too many people can change everything",
+            "paragraphs": [
+              "The Claims Manager profile can edit all data, not only claims. So can the integration user and a permission set called Data_Fix. The last one looks like a temporary fix that stayed."
+            ],
+            "notes": [
+              {
+                "label": "Next",
+                "text": "Ask who used Data_Fix last. If nobody knows, test removing it in a sandbox first."
+              }
+            ],
+            "findingIds": [
+              "S2:broad-admin"
+            ]
+          },
+          {
+            "title": "Nobody is sure who owns the billing login",
+            "paragraphs": [
+              "The Billing_API connection signs in with a user name and password, using an older type of Salesforce credential. Find the owner before changing anything, or billing may stop."
+            ],
+            "notes": [],
+            "findingIds": [
+              "S3:password-sign-in",
+              "I1:sf-legacy-named-credential"
+            ]
+          }
+        ],
+        "canWait": [
+          {
+            "title": "Accounts and claims automation.",
+            "text": "Each has three tools acting on it. Move the old workflow rules and the account process after renewals, using the same pattern.",
+            "findingIds": [
+              "C2:account",
+              "C2:claim-c"
+            ]
+          },
+          {
+            "title": "Unused fields and objects.",
+            "text": "Fax_Received and Adjuster_Pager can probably go. Keep Mainframe_Id until finance confirms it no longer uses it to match old policies.",
+            "findingIds": [
+              "F1:policy-c",
+              "F1:account",
+              "F1:claim-c",
+              "F2:custom-object",
+              "F1:broker-visit-c",
+              "F1:legacy-import-log-c"
+            ]
+          }
+        ],
+        "leaveAlone": [
+          "The Claim_Assignment flow. It uses a current tool, and the claims team had no complaints about it."
+        ],
+        "notCovered": []
+      },
       "report": {
         "summary": {
           "platform": "salesforce",
@@ -41,13 +131,13 @@
             "integrations": 7
           },
           "release": null,
-          "score": 46,
+          "score": 51,
           "band": "at-risk",
           "categories": [
             {
               "category": "custom-code",
-              "score": 31,
-              "findingCount": 6
+              "score": 46,
+              "findingCount": 5
             },
             {
               "category": "unused-fields",
@@ -69,7 +159,7 @@
           "checksTotal": 9,
           "checksSkipped": [],
           "findingCounts": {
-            "critical": 1,
+            "critical": 0,
             "high": 7,
             "medium": 7,
             "low": 4
@@ -78,63 +168,18 @@
         },
         "findings": [
           {
-            "id": "C1:sf-api-7-30",
-            "checkId": "C1",
-            "category": "custom-code",
-            "severity": "critical",
-            "title": "4 components are on API versions Salesforce has retired",
-            "businessEffect": "Calls made at these API versions fail, and the code cannot be deployed again as it is, so any change to it is blocked.",
-            "effectArea": "risk",
-            "whyItMatters": "Salesforce retired API versions 7.0 to 30.0 (versions 21.0 to 30.0 in the Summer '25 release). Code saved at a retired version no longer behaves as tested.",
-            "nextStep": "Raise each component to a current API version in a sandbox, run its tests, and check the release notes for behavior that changed between the two versions.",
-            "affected": [
-              "ClaimIntakeController",
-              "LegacyAgentSync",
-              "PolicyRenewalService",
-              "ClaimTrigger"
-            ],
-            "affectedCount": 4,
-            "evidence": [
-              {
-                "source": "unpackaged/classes/ClaimIntakeController.cls-meta.xml",
-                "location": "apiVersion",
-                "detail": "ClaimIntakeController: API version 29.0"
-              },
-              {
-                "source": "unpackaged/classes/LegacyAgentSync.cls-meta.xml",
-                "location": "apiVersion",
-                "detail": "LegacyAgentSync: API version 27.0"
-              },
-              {
-                "source": "unpackaged/classes/PolicyRenewalService.cls-meta.xml",
-                "location": "apiVersion",
-                "detail": "PolicyRenewalService: API version 28.0"
-              },
-              {
-                "source": "unpackaged/triggers/ClaimTrigger.trigger-meta.xml",
-                "location": "apiVersion",
-                "detail": "ClaimTrigger: API version 30.0"
-              }
-            ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 2,
-            "order": 6,
-            "dependsOn": []
-          },
-          {
             "id": "C2:policy-c",
             "checkId": "C2",
             "category": "custom-code",
             "severity": "high",
-            "title": "4 automation tools act on Policy__c records",
-            "businessEffect": "Each time a record of this type is saved, 5 pieces of automation run in an order no one controls, so a change to one can break another and every release on it takes longer to test.",
+            "title": "4 automation tools act on policies",
+            "businessEffect": "An Apex trigger, a Process Builder process, a flow and two workflow rules all run when a policy is saved. A change to any one of them means retesting all five.",
             "effectArea": "daily-work",
-            "whyItMatters": "Apex trigger, Flow, Process Builder, Workflow rule all run on Policy__c. Logic spread across tools is hard to follow and is the most common cause of failed upgrades and slow changes.",
+            "whyItMatters": "Salesforce runs these at different steps of saving a policy, and a field update from the workflow rules can save it again, which runs the trigger a second time. To know what one save does, someone has to read all five.",
             "nextStep": "Settle on one record-triggered flow, or one trigger with a handler class, for this object. Move the workflow rules and processes on it there first, since they have lost support.",
             "affected": [
-              "PolicyTrigger (apex trigger)",
-              "Policy_Renewal_Reminder (process builder process)",
+              "PolicyTrigger (Apex trigger)",
+              "Policy_Renewal_Reminder (Process Builder process)",
               "Policy_Validation (flow)",
               "Policy__c: Renewal_Notice (workflow rule)",
               "Policy__c: Set_Lapsed_Status (workflow rule)"
@@ -167,14 +212,7 @@
                 "detail": "Workflow rule: Policy__c: Set_Lapsed_Status"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "L",
-            "wave": 3,
-            "order": 11,
-            "dependsOn": [
-              "C1:sf-workflow-rules",
-              "C1:sf-process-builder"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "C1:sf-workflow-rules",
@@ -216,11 +254,7 @@
               }
             ],
             "confidence": "confirmed",
-            "deadline": "2025-12-31",
-            "effort": "M",
-            "wave": 2,
-            "order": 7,
-            "dependsOn": []
+            "deadline": "2025-12-31"
           },
           {
             "id": "C1:sf-process-builder",
@@ -228,7 +262,7 @@
             "category": "custom-code",
             "severity": "high",
             "title": "2 Process Builder processes still run after support ended",
-            "businessEffect": "A broken process will not be fixed by Salesforce, and processes are slow to debug, so incidents in the steps they drive take longer to resolve.",
+            "businessEffect": "Salesforce will not fix a broken process, and new automation features now come only to flows, so these processes fall further behind with each release.",
             "effectArea": "risk",
             "whyItMatters": "Salesforce ended support for Process Builder on 31 December 2025, together with Workflow Rules.",
             "nextStep": "Move each process to a record-triggered flow with Migrate to Flow, merging processes on the same object into one flow where it simplifies the order of actions.",
@@ -250,11 +284,7 @@
               }
             ],
             "confidence": "confirmed",
-            "deadline": "2025-12-31",
-            "effort": "M",
-            "wave": 2,
-            "order": 8,
-            "dependsOn": []
+            "deadline": "2025-12-31"
           },
           {
             "id": "I1:sf-outbound-message",
@@ -284,23 +314,17 @@
               }
             ],
             "confidence": "confirmed",
-            "deadline": "2025-12-31",
-            "effort": "S",
-            "wave": 2,
-            "order": 9,
-            "dependsOn": [
-              "C1:sf-workflow-rules"
-            ]
+            "deadline": "2025-12-31"
           },
           {
             "id": "I2:remote-site",
             "checkId": "I2",
             "category": "integrations",
             "severity": "high",
-            "title": "Remote site: 2 connections send data without encryption",
-            "businessEffect": "Customer, order or employee data on these connections can be read or changed on the way, which is a finding in any security audit.",
+            "title": "2 remote sites send data without encryption",
+            "businessEffect": "Apex code may call broker-portal.alderwick.example and rating.alderwick.example over plain http, so whatever it sends there travels unencrypted. The export does not show what each call contains.",
             "effectArea": "risk",
-            "whyItMatters": "These connections use plain http, or have certificate checks or encryption turned off.",
+            "whyItMatters": "These remote site settings have an http address, or protocol security turned off, so Apex callouts to them are not encrypted.",
             "nextStep": "Change each address to https and turn protocol security back on. The receiving system needs a valid certificate.",
             "affected": [
               "Broker_Portal (broker-portal.alderwick.example)",
@@ -319,21 +343,17 @@
                 "detail": "Rating_Engine: not encrypted, host rating.alderwick.example"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 2,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "S1:clear-text",
             "checkId": "S1",
             "category": "security",
             "severity": "high",
-            "title": "1 secret is stored in clear text",
-            "businessEffect": "Anyone who can read the configuration, or an export like this one, can sign in to the connected systems with these values.",
+            "title": "1 secret is stored as readable text",
+            "businessEffect": "Anyone who can open these settings in Salesforce setup, or a metadata export like this one, can read the value and use it to reach the connected system.",
             "effectArea": "risk",
-            "whyItMatters": "The export holds passwords, keys or tokens as plain values. The scanner noted where they are and did not keep or show any value.",
+            "whyItMatters": "The export holds passwords, keys or tokens as plain values. The scanner noted where they are and did not keep or show any of them.",
             "nextStep": "Move the values into named and external credentials, which keep them encrypted, then change each secret, because the old values have been exposed.",
             "affected": [
               "Value of Api_Key__c in a custom metadata record"
@@ -346,21 +366,17 @@
                 "detail": "Value of Api_Key__c in a custom metadata record (value not shown)"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 1,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "I2:outbound-message",
             "checkId": "I2",
             "category": "integrations",
             "severity": "high",
-            "title": "Outbound message: 1 connection sends data without encryption",
-            "businessEffect": "Customer, order or employee data on these connections can be read or changed on the way, which is a finding in any security audit.",
+            "title": "1 outbound message sends data without encryption",
+            "businessEffect": "Fields from the record go to broker-portal.alderwick.example unencrypted each time the message is sent. Anyone on the network path could read them.",
             "effectArea": "risk",
-            "whyItMatters": "These connections use plain http, or have certificate checks or encryption turned off.",
+            "whyItMatters": "The endpoint address of this outbound message starts with http.",
             "nextStep": "Change each address to https and turn protocol security back on. The receiving system needs a valid certificate.",
             "affected": [
               "Account: Notify_Broker_Portal (broker-portal.alderwick.example)"
@@ -373,21 +389,17 @@
                 "detail": "Account: Notify_Broker_Portal: not encrypted, host broker-portal.alderwick.example"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 3,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "F1:policy-c",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "medium",
-            "title": "Policy__c: 5 custom fields are not used anywhere",
-            "businessEffect": "5 of 9 custom fields on Policy__c serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "Policies: 5 custom fields that nothing refers to",
+            "businessEffect": "Five of the nine custom fields on policies look unused. Removing the ones nobody needs clears up screens and reports, and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
-            "whyItMatters": "No layout, Apex code, flow, validation rule, report or other field in the export refers to these fields.",
+            "whyItMatters": "Nothing in the export refers to them: no layout, Apex code, flow, validation rule, report or other field. Names such as Paper_Policy_Number__c and Mainframe_Id__c suggest leftovers from an earlier way of working.",
             "nextStep": "Use \"Where is this used?\" on each field to confirm, check that no integration or import fills it, then export its data and delete it in a sandbox first.",
             "affected": [
               "Paper_Policy_Number__c",
@@ -424,25 +436,21 @@
                 "detail": "Discount_Code_Old__c: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 3,
-            "order": 14,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "C2:account",
             "checkId": "C2",
             "category": "custom-code",
             "severity": "medium",
-            "title": "3 automation tools act on Account records",
-            "businessEffect": "Each time a record of this type is saved, 3 pieces of automation run in an order no one controls, so a change to one can break another and every release on it takes longer to test.",
+            "title": "3 automation tools act on accounts",
+            "businessEffect": "An Apex trigger, a Process Builder process and a workflow rule all run when an account is saved. A change to any one of them means retesting all three.",
             "effectArea": "daily-work",
-            "whyItMatters": "Apex trigger, Process Builder, Workflow rule all run on Account. Logic spread across tools is hard to follow and is the most common cause of failed upgrades and slow changes.",
+            "whyItMatters": "Salesforce runs these at different steps of saving an account, and a field update from the workflow rule can save it again, which runs the trigger a second time. To know what one save does, someone has to read all three.",
             "nextStep": "Settle on one record-triggered flow, or one trigger with a handler class, for this object. Move the workflow rules and processes on it there first, since they have lost support.",
             "affected": [
-              "AccountTrigger (apex trigger)",
-              "Account_Region_Update (process builder process)",
+              "AccountTrigger (Apex trigger)",
+              "Account_Region_Update (Process Builder process)",
               "Account: Sync_Broker (workflow rule)"
             ],
             "affectedCount": 3,
@@ -463,27 +471,20 @@
                 "detail": "Workflow rule: Account: Sync_Broker"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 3,
-            "order": 12,
-            "dependsOn": [
-              "C1:sf-workflow-rules",
-              "C1:sf-process-builder"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "C2:claim-c",
             "checkId": "C2",
             "category": "custom-code",
             "severity": "medium",
-            "title": "3 automation tools act on Claim__c records",
-            "businessEffect": "Each time a record of this type is saved, 3 pieces of automation run in an order no one controls, so a change to one can break another and every release on it takes longer to test.",
+            "title": "3 automation tools act on claims",
+            "businessEffect": "An Apex trigger, a flow and a workflow rule all run when a claim is saved. A change to any one of them means retesting all three.",
             "effectArea": "daily-work",
-            "whyItMatters": "Apex trigger, Flow, Workflow rule all run on Claim__c. Logic spread across tools is hard to follow and is the most common cause of failed upgrades and slow changes.",
+            "whyItMatters": "Salesforce runs these at different steps of saving a claim, and a field update from the workflow rule can save it again, which runs the trigger a second time. To know what one save does, someone has to read all three.",
             "nextStep": "Settle on one record-triggered flow, or one trigger with a handler class, for this object. Move the workflow rules and processes on it there first, since they have lost support.",
             "affected": [
-              "ClaimTrigger (apex trigger)",
+              "ClaimTrigger (Apex trigger)",
               "Claim_Assignment (flow)",
               "Claim__c: Escalate_Claim (workflow rule)"
             ],
@@ -505,23 +506,17 @@
                 "detail": "Workflow rule: Claim__c: Escalate_Claim"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 3,
-            "order": 13,
-            "dependsOn": [
-              "C1:sf-workflow-rules"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "F1:account",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "medium",
-            "title": "Account: 3 custom fields are not used anywhere",
-            "businessEffect": "3 of 5 custom fields on Account serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "Accounts: 3 custom fields that nothing refers to",
+            "businessEffect": "Three of the five custom fields on accounts look unused. Removing the ones nobody needs clears up screens and reports, and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
-            "whyItMatters": "No layout, Apex code, flow, validation rule, report or other field in the export refers to these fields.",
+            "whyItMatters": "Nothing in the export refers to them: no layout, Apex code, flow, validation rule, report or other field. Names such as Legacy_Agent_Code__c and Old_Rating__c suggest leftovers from an earlier way of working.",
             "nextStep": "Use \"Where is this used?\" on each field to confirm, check that no integration or import fills it, then export its data and delete it in a sandbox first.",
             "affected": [
               "Legacy_Agent_Code__c",
@@ -546,11 +541,7 @@
                 "detail": "Fax_Backup__c: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 3,
-            "order": 15,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "S2:broad-admin",
@@ -558,9 +549,9 @@
             "category": "security",
             "severity": "medium",
             "title": "3 profiles and permission sets grant access to all data",
-            "businessEffect": "Everyone with this access can change or export all data, so one mistake or stolen sign-in affects the whole system, and auditors report it as a control gap.",
+            "businessEffect": "Anyone with this access can see and change every record, whatever the sharing settings say, so one mistake or one stolen sign-in can reach all the data.",
             "effectArea": "risk",
-            "whyItMatters": "Modify All Data and View All Data bypass sharing rules and field security. Only the System Administrator profile is expected to have them.",
+            "whyItMatters": "Modify All Data and View All Data override sharing settings. Usually only the System Administrator profile has them.",
             "nextStep": "Remove Modify All Data and View All Data from these profiles and permission sets. Give the few people who need it a separate permission set, reviewed each quarter.",
             "affected": [
               "Data_Fix (permission set)",
@@ -585,21 +576,17 @@
                 "detail": "Profile Integration User: View All Data and Modify All Data"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 1,
-            "order": 4,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F1:claim-c",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "medium",
-            "title": "Claim__c: 2 custom fields are not used anywhere",
-            "businessEffect": "2 of 5 custom fields on Claim__c serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "Claims: 2 custom fields that nothing refers to",
+            "businessEffect": "Two of the five custom fields on claims look unused. Removing the ones nobody needs clears up screens and reports, and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
-            "whyItMatters": "No layout, Apex code, flow, validation rule, report or other field in the export refers to these fields.",
+            "whyItMatters": "Nothing in the export refers to them: no layout, Apex code, flow, validation rule, report or other field. Names such as Adjuster_Pager__c and Fax_Received__c suggest leftovers from an earlier way of working.",
             "nextStep": "Use \"Where is this used?\" on each field to confirm, check that no integration or import fills it, then export its data and delete it in a sandbox first.",
             "affected": [
               "Adjuster_Pager__c",
@@ -618,11 +605,7 @@
                 "detail": "Fax_Received__c: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 3,
-            "order": 16,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "S3:password-sign-in",
@@ -630,7 +613,7 @@
             "category": "security",
             "severity": "medium",
             "title": "1 integration signs in with a user name and password",
-            "businessEffect": "When the password changes or the person leaves, these integrations stop. A leaked password gives full access as that user.",
+            "businessEffect": "When the password changes, or the account is disabled, Billing_API stops until someone updates it. Anyone who gets the password has the same access as that account.",
             "effectArea": "risk",
             "whyItMatters": "Password sign-in cannot use multi-factor authentication and ties each integration to one account's password.",
             "nextStep": "Switch each named credential to OAuth 2.0 or JWT with a dedicated integration user.",
@@ -645,11 +628,7 @@
                 "detail": "Billing_API: password sign-in"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 5,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "F2:custom-object",
@@ -657,7 +636,7 @@
             "category": "unused-fields",
             "severity": "low",
             "title": "2 custom objects that nothing uses",
-            "businessEffect": "Unused objects still have to be secured, documented and moved in a migration, and they confuse people building reports.",
+            "businessEffect": "Unused objects still have to be secured, documented and moved in a migration, along with any data they hold.",
             "effectArea": "cost",
             "whyItMatters": "Nothing else in the export refers to these objects.",
             "nextStep": "Confirm with the owners that no integration or report outside the export uses them, archive their data, then remove them.",
@@ -678,11 +657,7 @@
                 "detail": "Legacy_Import_Log__c: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 17,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "I1:sf-legacy-named-credential",
@@ -705,23 +680,17 @@
                 "detail": "Billing_API: Legacy named credential"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 2,
-            "order": 10,
-            "dependsOn": [
-              "S3:password-sign-in"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "F1:broker-visit-c",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "low",
-            "title": "Broker_Visit__c: 1 custom field is not used anywhere",
-            "businessEffect": "1 of 1 custom fields on Broker_Visit__c serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "Broker visits: 1 custom field that nothing refers to",
+            "businessEffect": "Nothing refers to the broker visit object either, so it and its field can be checked and removed together.",
             "effectArea": "daily-work",
-            "whyItMatters": "No layout, Apex code, flow, validation rule, report or other field in the export refers to these fields.",
+            "whyItMatters": "Nothing in the export refers to it: no layout, Apex code, flow, validation rule, report or other field.",
             "nextStep": "Use \"Where is this used?\" on each field to confirm, check that no integration or import fills it, then export its data and delete it in a sandbox first.",
             "affected": [
               "Visit_Notes__c"
@@ -734,23 +703,17 @@
                 "detail": "Visit_Notes__c: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 18,
-            "dependsOn": [
-              "F2:custom-object"
-            ]
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F1:legacy-import-log-c",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "low",
-            "title": "Legacy_Import_Log__c: 1 custom field is not used anywhere",
-            "businessEffect": "1 of 1 custom fields on Legacy_Import_Log__c serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "Legacy import logs: 1 custom field that nothing refers to",
+            "businessEffect": "Nothing refers to the legacy import log object either, so it and its field can be checked and removed together.",
             "effectArea": "daily-work",
-            "whyItMatters": "No layout, Apex code, flow, validation rule, report or other field in the export refers to these fields.",
+            "whyItMatters": "Nothing in the export refers to it: no layout, Apex code, flow, validation rule, report or other field.",
             "nextStep": "Use \"Where is this used?\" on each field to confirm, check that no integration or import fills it, then export its data and delete it in a sandbox first.",
             "affected": [
               "Batch_Number__c"
@@ -763,13 +726,7 @@
                 "detail": "Batch_Number__c: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 19,
-            "dependsOn": [
-              "F2:custom-object"
-            ]
+            "confidence": "needs-confirmation"
           }
         ],
         "isSample": true
@@ -782,28 +739,121 @@
         "industry": "Field service",
         "about": "Schedules repair crews for commercial kitchens on Dynamics 365, moved online from an on-premises CRM 2011."
       },
-      "waves": [
-        {
-          "wave": 1,
-          "title": "Close exposed gaps",
-          "text": "Stored passwords and keys, the plain http webhook, and the integration that signs in as a person."
-        },
-        {
-          "wave": 2,
-          "title": "Replace deprecated calls",
-          "text": "Form scripts and the dialog built on interfaces Microsoft has deprecated."
-        },
-        {
-          "wave": 3,
-          "title": "Simplify automation",
-          "text": "One place for the logic on accounts and work orders, and columns nobody uses removed."
-        },
-        {
-          "wave": 4,
-          "title": "Retire what nobody uses",
-          "text": "Custom tables left over from the move online."
-        }
-      ],
+      "writeup": {
+        "inShort": [
+          "Quillmont moved online from CRM 2011, but some of the 2011 code came along. The most pressing question is not technical: is anyone still doing credit checks?",
+          "Answer that this week. Then fix the work order integration, and modernize the two form scripts together."
+        ],
+        "sections": [
+          {
+            "title": "The credit check may not be happening",
+            "paragraphs": [
+              "\"Account credit check\" is built as a dialog. It is still marked active, but Microsoft deprecated dialogs years ago, so the check may no longer be running.",
+              "The sales manager assumed the system was doing the check. A dispatcher told us they \"look it up in finance if the name is new\"."
+            ],
+            "notes": [
+              {
+                "label": "What we don't know",
+                "text": "How many accounts were opened without a check. The export contains no customer records."
+              },
+              {
+                "label": "Next",
+                "text": "Ask finance to review accounts opened since the move online. Agree the rule before anyone rebuilds the screen."
+              },
+              {
+                "label": "Plan for",
+                "text": "Time to agree the rule. That often takes longer than building the screen."
+              }
+            ],
+            "findingIds": [
+              "C1:d365-dialogs"
+            ]
+          },
+          {
+            "title": "New work orders depend on one stored password",
+            "paragraphs": [
+              "When a work order is created, a plug-in signs in with a user name and password. If that password changes, new work orders could fail.",
+              "Two secrets also sit in readable settings: one in a plug-in step and one for the maps service."
+            ],
+            "notes": [
+              {
+                "label": "Next",
+                "text": "Move the plug-in to an application login. Do it on a quiet morning with a dispatcher on the phone."
+              }
+            ],
+            "findingIds": [
+              "S3:password-sign-in",
+              "I1:d365-office365-auth",
+              "S1:clear-text"
+            ]
+          },
+          {
+            "title": "Dispatch messages travel unencrypted",
+            "paragraphs": [
+              "The dispatch webhook uses plain http. We don't know what each message contains, but customer addresses are likely."
+            ],
+            "notes": [
+              {
+                "label": "Next",
+                "text": "Switch the address to https, and check that the dispatch supplier supports it."
+              }
+            ],
+            "findingIds": [
+              "I2:webhook"
+            ]
+          },
+          {
+            "title": "Two form scripts carry most of the old code",
+            "paragraphs": [
+              "The account and work order scripts both use the old Xrm.Page commands. Each also calls a data service from the 2011 era. We would rewrite each script once, not run a separate project for each warning."
+            ],
+            "notes": [
+              {
+                "label": "Plan for",
+                "text": "Careful testing of the work order form, because dispatchers use it all day."
+              }
+            ],
+            "findingIds": [
+              "C1:d365-xrm-page",
+              "I1:d365-odata-v2",
+              "I1:d365-soap-2011"
+            ]
+          }
+        ],
+        "canWait": [
+          {
+            "title": "Overlapping automation.",
+            "text": "Accounts and work orders each have four tools acting on them. Decide where the rules should live while rewriting the scripts, then move the two classic workflows.",
+            "findingIds": [
+              "C2:account",
+              "C2:new-workorder"
+            ]
+          },
+          {
+            "title": "Leftovers from the move.",
+            "text": "The import batch table and the old CRM ID columns look safe to remove after a backup.",
+            "findingIds": [
+              "F2:custom-table",
+              "F1:new-importbatch",
+              "F1:new-workorder",
+              "F1:account"
+            ]
+          },
+          {
+            "title": "The equipment log.",
+            "text": "Ask the service manager first. An empty-looking table is sometimes a project that was paused.",
+            "findingIds": [
+              "F1:new-equipmentlog"
+            ]
+          }
+        ],
+        "leaveAlone": [
+          "The \"Set work order priority\" business rule. It is a supported tool, and the dispatchers understand it."
+        ],
+        "notCovered": [
+          "The export does not show who holds each security role. We would need a separate list to review access."
+        ]
+      },
       "report": {
         "summary": {
           "platform": "dynamics365",
@@ -863,9 +913,9 @@
             "category": "custom-code",
             "severity": "high",
             "title": "4 automation tools act on account records",
-            "businessEffect": "Each time a record of this type is saved, 4 pieces of automation run in an order no one controls, so a change to one can break another and every release on it takes longer to test.",
+            "businessEffect": "A form script, a dialog, a classic workflow and a plug-in step all act on account records. A change to any one of them means retesting all four.",
             "effectArea": "daily-work",
-            "whyItMatters": "Classic workflow, Dialog, Form script, Plug-in all run on account. Logic spread across tools is hard to follow and is the most common cause of failed upgrades and slow changes.",
+            "whyItMatters": "Classic workflow, Dialog, Form script, Plug-in all act on account. The logic for one record type is spread across tools that are built and tested in different places.",
             "nextStep": "Choose one place for the logic on this table: plug-ins for server rules, business rules or form scripts for the form only. Move the classic workflows into one of them or into Power Automate.",
             "affected": [
               "new_/scripts/account.js (form script)",
@@ -896,14 +946,7 @@
                 "detail": "Plug-in step: Quillmont.Plugins.AccountSync: Update of account"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "L",
-            "wave": 3,
-            "order": 9,
-            "dependsOn": [
-              "C1:d365-dialogs",
-              "C1:d365-xrm-page"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "C2:new-workorder",
@@ -911,9 +954,9 @@
             "category": "custom-code",
             "severity": "high",
             "title": "4 automation tools act on new_workorder records",
-            "businessEffect": "Each time a record of this type is saved, 4 pieces of automation run in an order no one controls, so a change to one can break another and every release on it takes longer to test.",
+            "businessEffect": "A form script, a classic workflow, a business rule and a plug-in step all act on new_workorder records. A change to any one of them means retesting all four.",
             "effectArea": "daily-work",
-            "whyItMatters": "Business rule, Classic workflow, Form script, Plug-in all run on new_workorder. Logic spread across tools is hard to follow and is the most common cause of failed upgrades and slow changes.",
+            "whyItMatters": "Business rule, Classic workflow, Form script, Plug-in all act on new_workorder. The logic for one record type is spread across tools that are built and tested in different places.",
             "nextStep": "Choose one place for the logic on this table: plug-ins for server rules, business rules or form scripts for the form only. Move the classic workflows into one of them or into Power Automate.",
             "affected": [
               "new_/scripts/workorder.js (form script)",
@@ -944,23 +987,17 @@
                 "detail": "Plug-in step: Quillmont.Plugins.WorkOrderPreCreate: Create of new_workorder"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "L",
-            "wave": 3,
-            "order": 10,
-            "dependsOn": [
-              "C1:d365-xrm-page"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "S1:clear-text",
             "checkId": "S1",
             "category": "security",
             "severity": "high",
-            "title": "2 secrets are stored in clear text",
-            "businessEffect": "Anyone who can read the configuration, or an export like this one, can sign in to the connected systems with these values.",
+            "title": "2 secrets are stored as readable text",
+            "businessEffect": "Anyone who can read the configuration, or an export like this one, can read these values and use them to reach the connected systems.",
             "effectArea": "risk",
-            "whyItMatters": "The export holds passwords, keys or tokens as plain values. The scanner noted where they are and did not keep or show any value.",
+            "whyItMatters": "The export holds passwords, keys or tokens as plain values. The scanner noted where they are and did not keep or show any of them.",
             "nextStep": "Move each value to a Secret environment variable backed by Azure Key Vault, or to the secure configuration of the plug-in step, then change each secret.",
             "affected": [
               "Secret in the unsecure configuration of a plug-in step",
@@ -979,11 +1016,7 @@
                 "detail": "Default value of the environment variable new_MapsApiKey (value not shown)"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 1,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "C1:d365-dialogs",
@@ -1006,11 +1039,7 @@
                 "detail": "Account credit check: Dialog process, activated"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 2,
-            "order": 5,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "I1:d365-odata-v2",
@@ -1033,11 +1062,7 @@
                 "detail": "new_/scripts/account.js: Calls /XRMServices/2011/OrganizationData.svc"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 2,
-            "order": 7,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "I1:d365-office365-auth",
@@ -1060,11 +1085,7 @@
                 "detail": "Quillmont.Plugins.WorkOrderPreCreate: Create of new_workorder: AuthType=Office365"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 3,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "I1:d365-soap-2011",
@@ -1087,19 +1108,15 @@
                 "detail": "new_/scripts/workorder.js: Calls /XRMServices/2011/Organization.svc"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 2,
-            "order": 6,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "I2:webhook",
             "checkId": "I2",
             "category": "integrations",
             "severity": "high",
-            "title": "Webhook: 1 connection sends data without encryption",
-            "businessEffect": "Customer, order or employee data on these connections can be read or changed on the way, which is a finding in any security audit.",
+            "title": "1 webhook sends data without encryption",
+            "businessEffect": "Data sent to dispatch.quillmont.example travels unencrypted, so anyone on the network path could read it. The export does not show what each connection carries.",
             "effectArea": "risk",
             "whyItMatters": "These connections use plain http, or have certificate checks or encryption turned off.",
             "nextStep": "Change each endpoint address to https, and register the webhook again with the new address.",
@@ -1114,19 +1131,15 @@
                 "detail": "Dispatch webhook: not encrypted, host dispatch.quillmont.example"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 2,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "F1:new-workorder",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "medium",
-            "title": "new_workorder: 4 custom fields are not used anywhere",
-            "businessEffect": "4 of 8 custom fields on new_workorder serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "new_workorder: 4 custom fields that nothing refers to",
+            "businessEffect": "Four of the eight custom fields on new_workorder records look unused. Removing the ones nobody needs clears up screens and reports, and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No form, view, process, script or relationship in the solution refers to these columns.",
             "nextStep": "Use Show dependencies on each column to confirm, check that no integration or Power Automate flow fills it, then export its data and delete it from the solution.",
@@ -1159,19 +1172,15 @@
                 "detail": "new_crm2011id: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 3,
-            "order": 11,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F1:account",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "medium",
-            "title": "account: 3 custom fields are not used anywhere",
-            "businessEffect": "3 of 5 custom fields on account serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "account: 3 custom fields that nothing refers to",
+            "businessEffect": "Three of the five custom fields on account records look unused. Removing the ones nobody needs clears up screens and reports, and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No form, view, process, script or relationship in the solution refers to these columns.",
             "nextStep": "Use Show dependencies on each column to confirm, check that no integration or Power Automate flow fills it, then export its data and delete it from the solution.",
@@ -1198,11 +1207,7 @@
                 "detail": "new_crm4notes: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 3,
-            "order": 12,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "C1:d365-xrm-page",
@@ -1231,14 +1236,7 @@
                 "detail": "new_/scripts/workorder.js: Uses Xrm.Page"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 2,
-            "order": 8,
-            "dependsOn": [
-              "I1:d365-soap-2011",
-              "I1:d365-odata-v2"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "S3:password-sign-in",
@@ -1246,7 +1244,7 @@
             "category": "security",
             "severity": "medium",
             "title": "1 integration signs in with a user name and password",
-            "businessEffect": "When the password changes or the person leaves, these integrations stop. A leaked password gives full access as that user.",
+            "businessEffect": "When the password changes, or the account is disabled, Quillmont.Plugins.WorkOrderPreCreate: Create of new_workorder stops until someone updates it. Anyone who gets the password has the same access as that account.",
             "effectArea": "risk",
             "whyItMatters": "Password sign-in cannot use multi-factor authentication and ties each integration to one account's password.",
             "nextStep": "Use an application user with a client secret or certificate (AuthType=ClientSecret or Certificate) instead of a person's sign-in.",
@@ -1261,13 +1259,7 @@
                 "detail": "Quillmont.Plugins.WorkOrderPreCreate: Create of new_workorder: password sign-in"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 4,
-            "dependsOn": [
-              "I1:d365-office365-auth"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "F2:custom-table",
@@ -1275,7 +1267,7 @@
             "category": "unused-fields",
             "severity": "low",
             "title": "2 custom tables that nothing uses",
-            "businessEffect": "Unused objects still have to be secured, documented and moved in a migration, and they confuse people building reports.",
+            "businessEffect": "Unused objects still have to be secured, documented and moved in a migration, along with any data they hold.",
             "effectArea": "cost",
             "whyItMatters": "Nothing else in the export refers to these objects.",
             "nextStep": "Confirm with the owners that no integration or report outside the export uses them, archive their data, then remove them.",
@@ -1296,19 +1288,15 @@
                 "detail": "new_importbatch: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 13,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F1:new-equipmentlog",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "low",
-            "title": "new_equipmentlog: 1 custom field is not used anywhere",
-            "businessEffect": "1 of 2 custom fields on new_equipmentlog serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "new_equipmentlog: 1 custom field that nothing refers to",
+            "businessEffect": "Nothing refers to the new_equipmentlog object either, so it and its field can be checked and removed together.",
             "effectArea": "daily-work",
             "whyItMatters": "No form, view, process, script or relationship in the solution refers to these columns.",
             "nextStep": "Use Show dependencies on each column to confirm, check that no integration or Power Automate flow fills it, then export its data and delete it from the solution.",
@@ -1323,21 +1311,15 @@
                 "detail": "new_serial: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 14,
-            "dependsOn": [
-              "F2:custom-table"
-            ]
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F1:new-importbatch",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "low",
-            "title": "new_importbatch: 1 custom field is not used anywhere",
-            "businessEffect": "1 of 2 custom fields on new_importbatch serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "new_importbatch: 1 custom field that nothing refers to",
+            "businessEffect": "Nothing refers to the new_importbatch object either, so it and its field can be checked and removed together.",
             "effectArea": "daily-work",
             "whyItMatters": "No form, view, process, script or relationship in the solution refers to these columns.",
             "nextStep": "Use Show dependencies on each column to confirm, check that no integration or Power Automate flow fills it, then export its data and delete it from the solution.",
@@ -1352,13 +1334,7 @@
                 "detail": "new_rowcount: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 15,
-            "dependsOn": [
-              "F2:custom-table"
-            ]
+            "confidence": "needs-confirmation"
           }
         ],
         "isSample": true
@@ -1371,28 +1347,114 @@
         "industry": "Food manufacturing",
         "about": "Makes and distributes chilled foods, with finance, sales and production on SAP ECC 6.0 since 2006."
       },
-      "waves": [
-        {
-          "wave": 1,
-          "title": "Close exposed gaps",
-          "text": "Full access for people and batch users, and connections to other systems without encryption."
-        },
-        {
-          "wave": 2,
-          "title": "Replace the middleware",
-          "text": "Interfaces that run through SAP PI 7.31, which has been out of support since 2020."
-        },
-        {
-          "wave": 3,
-          "title": "Shrink before you move",
-          "text": "Retire custom code, tables and fields nobody uses, so they are not carried into S/4HANA."
-        },
-        {
-          "wave": 4,
-          "title": "Prepare for S/4HANA",
-          "text": "Fix the code the readiness check flagged, and move changes to SAP code into enhancements."
-        }
-      ],
+      "writeup": {
+        "inShort": [
+          "The date that matters is 31 December 2027, when mainstream maintenance ends for your version of SAP ECC. Extended maintenance is available to the end of 2030 at extra cost.",
+          "The custom code is less of a problem than expected. The middleware is the bigger job, and it should start first."
+        ],
+        "sections": [
+          {
+            "title": "The middleware is the long job",
+            "paragraphs": [
+              "Your interfaces run through SAP PI 7.31, which has been out of mainstream maintenance since the end of 2020. If it fails, orders and stock updates could stop.",
+              "Moving to Process Orchestration 7.50 would be the smaller step. Its own mainstream maintenance also ends in 2027, so it mainly buys time. We would look at SAP Integration Suite first."
+            ],
+            "notes": [
+              {
+                "label": "What we don't know",
+                "text": "How many interfaces are live. Your IT team said \"about forty\", but the list they had was from 2019."
+              },
+              {
+                "label": "Next",
+                "text": "Count the live interfaces from a month of message logs. Nobody can size this job properly before that."
+              }
+            ],
+            "findingIds": [
+              "I1:sap-pi-7-3x-7-40"
+            ]
+          },
+          {
+            "title": "Four users can do anything",
+            "paragraphs": [
+              "A finance key user, an administrator and the batch job user hold SAP_ALL. An external support account holds SAP_NEW.",
+              "Start with finance. Someone with full access could create a supplier and also pay it, and an auditor is likely to ask about that.",
+              "Be careful with the batch user. Removing its access without testing could stop the overnight jobs."
+            ],
+            "notes": [
+              {
+                "label": "Plan for",
+                "text": "Testing the batch user through at least one month-end."
+              }
+            ],
+            "findingIds": [
+              "S2:broad-admin"
+            ]
+          },
+          {
+            "title": "Three connections are unencrypted, and one may not be needed",
+            "paragraphs": [
+              "The warehouse, the EDI gateway and an old CRM system are connected without encryption. The warehouse and old CRM connections also use a stored password, as does the bank payments connection.",
+              "Nobody could tell us what still uses the old CRM connection. Check the logs before spending money on securing it. If nothing uses it, switch it off."
+            ],
+            "notes": [
+              {
+                "label": "Plan for",
+                "text": "Bank payments last, on a date agreed with treasury."
+              }
+            ],
+            "findingIds": [
+              "I2:http-destination",
+              "I2:rfc-destination-tcp-ip",
+              "I2:rfc-destination-abap",
+              "S3:password-sign-in"
+            ]
+          },
+          {
+            "title": "Seven programs need work before S/4HANA, not eight",
+            "paragraphs": [
+              "The readiness check flagged eight. One of them, ZSD_PROMO_2012, had no runs in the usage period, so retire it instead of fixing it.",
+              "Start with ZMM_GR_POSTING and ZFI_VENDOR_MASTER_SYNC. Both write directly to SAP tables, which is riskier than reading from them."
+            ],
+            "notes": [
+              {
+                "label": "Timing",
+                "text": "This can wait until the S/4HANA date is agreed."
+              }
+            ],
+            "findingIds": [
+              "C1:sap-s4-simplification"
+            ]
+          }
+        ],
+        "canWait": [
+          {
+            "title": "Three changes to SAP's own code,",
+            "text": "in sales orders, invoice checking and pricing. Look at the sales order change first. It may only be in an area SAP provides for customer code.",
+            "findingIds": [
+              "C1:sap-modification"
+            ]
+          },
+          {
+            "title": "Unused programs, tables and fields.",
+            "text": "Check that the usage period included a year-end before deleting anything.",
+            "findingIds": [
+              "F2:abap-program",
+              "F2:abap-class",
+              "F2:custom-table",
+              "F1:vbak",
+              "F1:mara",
+              "F1:kna1",
+              "F1:lfa1"
+            ]
+          }
+        ],
+        "leaveAlone": [
+          "The custom programs that passed the readiness check and are still in use. Rewriting working code before the move adds risk for no benefit."
+        ],
+        "notCovered": [
+          "The extracts do not show how automation overlaps on each document type, and they cannot show stored passwords."
+        ]
+      },
       "report": {
         "summary": {
           "platform": "sap",
@@ -1477,11 +1539,7 @@
               }
             ],
             "confidence": "confirmed",
-            "deadline": "2020-12-31",
-            "effort": "XL",
-            "wave": 2,
-            "order": 6,
-            "dependsOn": []
+            "deadline": "2020-12-31"
           },
           {
             "id": "C1:sap-s4-simplification",
@@ -1546,13 +1604,7 @@
                 "detail": "ZCL_MM_STOCK_API: Read of table MARD aggregate fields: compatibility view"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "L",
-            "wave": 4,
-            "order": 15,
-            "dependsOn": [
-              "F2:abap-program"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "S2:broad-admin",
@@ -1560,9 +1612,9 @@
             "category": "security",
             "severity": "high",
             "title": "4 users have full access through SAP_ALL or SAP_NEW",
-            "businessEffect": "Everyone with this access can change or export all data, so one mistake or stolen sign-in affects the whole system, and auditors report it as a control gap.",
+            "businessEffect": "These users pass every authorization check, so one mistake or one stolen sign-in can reach every transaction and all the data.",
             "effectArea": "risk",
-            "whyItMatters": "3 of them are dialog users, which means a person signs in with it. SAP_ALL and SAP_NEW bypass all authorization checks.",
+            "whyItMatters": "3 of them are dialog users, which means a person signs in with each of them. SAP_ALL and SAP_NEW bypass all authorization checks.",
             "nextStep": "Remove SAP_ALL and SAP_NEW from these users, give them roles for their tasks, and use an emergency access (firefighter) process for the rare cases that need full access.",
             "affected": [
               "FI_KEYUSER01 (dialog user)",
@@ -1593,21 +1645,17 @@
                 "detail": "Dialog user SUPPORT_EXT01: SAP_NEW"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 1,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "I2:http-destination",
             "checkId": "I2",
             "category": "integrations",
             "severity": "high",
-            "title": "HTTP destination: 1 connection sends data without encryption",
-            "businessEffect": "Customer, order or employee data on these connections can be read or changed on the way, which is a finding in any security audit.",
+            "title": "1 HTTP destination sends data without encryption",
+            "businessEffect": "Data sent to wms.marrowfield.example travels unencrypted, so anyone on the network path could read it. The export does not show what each connection carries.",
             "effectArea": "risk",
-            "whyItMatters": "These connections use plain http, or have certificate checks or encryption turned off.",
+            "whyItMatters": "SSL is switched off for these HTTP destinations.",
             "nextStep": "Turn on SSL for HTTP destinations, with the partner certificate in STRUST, and SNC for RFC destinations.",
             "affected": [
               "WMS_HTTP (wms.marrowfield.example)"
@@ -1620,11 +1668,7 @@
                 "detail": "WMS_HTTP: not encrypted, host wms.marrowfield.example"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 2,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "I2:rfc-destination-abap",
@@ -1632,9 +1676,9 @@
             "category": "integrations",
             "severity": "high",
             "title": "RFC destination (ABAP): 1 connection sends data without encryption",
-            "businessEffect": "Customer, order or employee data on these connections can be read or changed on the way, which is a finding in any security audit.",
+            "businessEffect": "Calls to crm-old.marrowfield.example pass between the systems unencrypted, so anyone on the network path could read the data in them.",
             "effectArea": "risk",
-            "whyItMatters": "These connections use plain http, or have certificate checks or encryption turned off.",
+            "whyItMatters": "SNC, which encrypts RFC connections, is switched off for these destinations.",
             "nextStep": "Turn on SSL for HTTP destinations, with the partner certificate in STRUST, and SNC for RFC destinations.",
             "affected": [
               "CRM_LEGACY (crm-old.marrowfield.example)"
@@ -1647,11 +1691,7 @@
                 "detail": "CRM_LEGACY: not encrypted, host crm-old.marrowfield.example"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 1,
-            "order": 3,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "I2:rfc-destination-tcp-ip",
@@ -1659,9 +1699,9 @@
             "category": "integrations",
             "severity": "high",
             "title": "RFC destination (TCP/IP): 1 connection sends data without encryption",
-            "businessEffect": "Customer, order or employee data on these connections can be read or changed on the way, which is a finding in any security audit.",
+            "businessEffect": "Calls to edi.marrowfield.example pass between the systems unencrypted, so anyone on the network path could read the data in them.",
             "effectArea": "risk",
-            "whyItMatters": "These connections use plain http, or have certificate checks or encryption turned off.",
+            "whyItMatters": "SNC, which encrypts RFC connections, is switched off for these destinations.",
             "nextStep": "Turn on SSL for HTTP destinations, with the partner certificate in STRUST, and SNC for RFC destinations.",
             "affected": [
               "EDI_GATEWAY (edi.marrowfield.example)"
@@ -1674,11 +1714,7 @@
                 "detail": "EDI_GATEWAY: not encrypted, host edi.marrowfield.example"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 1,
-            "order": 4,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "C1:sap-modification",
@@ -1713,11 +1749,7 @@
                 "detail": "V61A: FUGR V61A changed"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "L",
-            "wave": 4,
-            "order": 14,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "S3:password-sign-in",
@@ -1725,7 +1757,7 @@
             "category": "security",
             "severity": "medium",
             "title": "3 integrations sign in with a user name and password",
-            "businessEffect": "When the password changes or the person leaves, these integrations stop. A leaked password gives full access as that user.",
+            "businessEffect": "When the password changes, or the account is disabled, WMS_HTTP, BANK_PAYMENTS and CRM_LEGACY stop until someone updates them. Anyone who gets the password has the same access as that account.",
             "effectArea": "risk",
             "whyItMatters": "Password sign-in cannot use multi-factor authentication and ties each integration to one account's password.",
             "nextStep": "Use trusted RFC or SNC with certificates between SAP systems. Where a password remains, use a technical user per destination and rotate the password.",
@@ -1752,13 +1784,7 @@
                 "detail": "CRM_LEGACY: password sign-in"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 1,
-            "order": 5,
-            "dependsOn": [
-              "I2:rfc-destination-abap"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "F2:abap-program",
@@ -1766,7 +1792,7 @@
             "category": "unused-fields",
             "severity": "low",
             "title": "4 ABAP programs not run in the usage period",
-            "businessEffect": "Each of these still has to be analyzed, adapted and tested in an upgrade or migration, although nobody runs it. Retiring them first makes the project smaller.",
+            "businessEffect": "Each of these four ABAP programs still has to be analyzed, adapted and tested in an upgrade or migration, although nobody runs them. Retiring them first makes the project smaller.",
             "effectArea": "cost",
             "whyItMatters": "The usage data shows no executions for these objects.",
             "nextStep": "Confirm with the business owners, then delete the objects through a transport, keeping a copy of the source in version control.",
@@ -1799,11 +1825,7 @@
                 "detail": "ZSD_PROMO_2012: 0 executions"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 3,
-            "order": 7,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "F2:custom-table",
@@ -1811,7 +1833,7 @@
             "category": "unused-fields",
             "severity": "low",
             "title": "3 custom tables with no records",
-            "businessEffect": "Unused objects still have to be secured, documented and moved in a migration, and they confuse people building reports.",
+            "businessEffect": "Unused objects still have to be secured, documented and moved in a migration, along with any data they hold.",
             "effectArea": "cost",
             "whyItMatters": "These tables hold no rows.",
             "nextStep": "Confirm with the business owners, then delete the objects through a transport, keeping a copy of the source in version control.",
@@ -1838,11 +1860,7 @@
                 "detail": "ZFI_CONV_1998: 0 rows"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 3,
-            "order": 9,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "F1:mara",
@@ -1850,7 +1868,7 @@
             "category": "unused-fields",
             "severity": "low",
             "title": "MARA: 2 custom fields hold no data",
-            "businessEffect": "2 of 3 custom fields on MARA serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "businessEffect": "Two of the three custom fields on MARA records hold no data, so removing them loses nothing and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No record in the table holds a value in these fields.",
             "nextStep": "Run a where-used list in SE11 for each field, then remove the empty fields from the append in the next maintenance window. Unused appends do not need to be carried into S/4HANA.",
@@ -1871,11 +1889,7 @@
                 "detail": "ZZ_PACK_TYPE_OLD: no filled rows"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 3,
-            "order": 11,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "F1:vbak",
@@ -1883,7 +1897,7 @@
             "category": "unused-fields",
             "severity": "low",
             "title": "VBAK: 2 custom fields hold no data",
-            "businessEffect": "2 of 3 custom fields on VBAK serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "businessEffect": "Two of the three custom fields on VBAK records hold no data, so removing them loses nothing and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No record in the table holds a value in these fields.",
             "nextStep": "Run a where-used list in SE11 for each field, then remove the empty fields from the append in the next maintenance window. Unused appends do not need to be carried into S/4HANA.",
@@ -1904,11 +1918,7 @@
                 "detail": "ZZ_FAX_ORDER: no filled rows"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 3,
-            "order": 10,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "F1:kna1",
@@ -1916,7 +1926,7 @@
             "category": "unused-fields",
             "severity": "low",
             "title": "KNA1: 1 custom field holds no data",
-            "businessEffect": "1 of 2 custom fields on KNA1 serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "businessEffect": "One of the two custom fields on KNA1 records holds no data, so removing it loses nothing and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No record in the table holds a value in these fields.",
             "nextStep": "Run a where-used list in SE11 for each field, then remove the empty fields from the append in the next maintenance window. Unused appends do not need to be carried into S/4HANA.",
@@ -1931,11 +1941,7 @@
                 "detail": "ZZ_OLD_ROUTE: no filled rows"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 3,
-            "order": 12,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "F1:lfa1",
@@ -1943,7 +1949,7 @@
             "category": "unused-fields",
             "severity": "low",
             "title": "LFA1: 1 custom field holds no data",
-            "businessEffect": "1 of 1 custom fields on LFA1 serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "businessEffect": "The only custom field on LFA1 records holds no data, so removing it loses nothing and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No record in the table holds a value in these fields.",
             "nextStep": "Run a where-used list in SE11 for each field, then remove the empty fields from the append in the next maintenance window. Unused appends do not need to be carried into S/4HANA.",
@@ -1958,11 +1964,7 @@
                 "detail": "ZZ_OLD_VENDOR_ID: no filled rows"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 3,
-            "order": 13,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "F2:abap-class",
@@ -1970,7 +1972,7 @@
             "category": "unused-fields",
             "severity": "low",
             "title": "1 ABAP class not run in the usage period",
-            "businessEffect": "Each of these still has to be analyzed, adapted and tested in an upgrade or migration, although nobody runs it. Retiring them first makes the project smaller.",
+            "businessEffect": "This ABAP class still has to be analyzed, adapted and tested in an upgrade or migration, although nobody runs it. Retiring it first makes the project smaller.",
             "effectArea": "cost",
             "whyItMatters": "The usage data shows no executions for these objects.",
             "nextStep": "Confirm with the business owners, then delete the objects through a transport, keeping a copy of the source in version control.",
@@ -1985,11 +1987,7 @@
                 "detail": "ZCL_FI_OLD_DUNNING: 0 executions"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 3,
-            "order": 8,
-            "dependsOn": []
+            "confidence": "confirmed"
           }
         ],
         "isSample": true
@@ -2002,28 +2000,111 @@
         "industry": "Retail and wholesale",
         "about": "Sells outdoor gear online and to stores, on NetSuite since 2014."
       },
-      "waves": [
-        {
-          "wave": 1,
-          "title": "Close exposed gaps",
-          "text": "The password written into a script, and the stock feed that runs over plain http."
-        },
-        {
-          "wave": 2,
-          "title": "Move off SOAP",
-          "text": "The EDI bridge that still calls SOAP web services."
-        },
-        {
-          "wave": 3,
-          "title": "Modernize scripts",
-          "text": "SuiteScript 1.0 rewritten in 2.1, and the sales order automation brought into one place."
-        },
-        {
-          "wave": 4,
-          "title": "Retire what nobody uses",
-          "text": "Custom fields and records from old catalogs and the previous CRM."
-        }
-      ],
+      "writeup": {
+        "inShort": [
+          "This is a NetSuite account in fair shape, with two old scripts that matter a lot. One feeds warehouse stock, and the other handles EDI orders from stores. Fix those two and most of the risk goes away.",
+          "The rest is housekeeping. We would not start a larger project for it."
+        ],
+        "sections": [
+          {
+            "title": "The warehouse stock script has three problems in one",
+            "paragraphs": [
+              "The script has a password written into it, sends data over plain http and uses the older SuiteScript 1.0. The scan lists these separately, but it is one script and one job.",
+              "The developer who wrote it has left. Your warehouse manager restarts the sync \"every few weeks\" when stock looks wrong."
+            ],
+            "notes": [
+              {
+                "label": "What we don't know",
+                "text": "Why it stops. The export shows the code, not the error logs."
+              },
+              {
+                "label": "Next",
+                "text": "Look at the logs before rewriting, so the new version does not repeat the old fault. Then change the password."
+              },
+              {
+                "label": "Timing",
+                "text": "Avoid the weeks before a seasonal peak."
+              }
+            ],
+            "findingIds": [
+              "S1:clear-text",
+              "I2:outbound-call-from-suitescript",
+              "S3:password-sign-in",
+              "C1:ns-suitescript-1"
+            ]
+          },
+          {
+            "title": "The EDI bridge has an end date",
+            "paragraphs": [
+              "The bridge uses NetSuite's SOAP web services, on a 2019 version. Oracle plans to switch SOAP off in release 2028.2, and support for older versions like this one ends during 2027. There is time to do this properly, but not to ignore it."
+            ],
+            "notes": [
+              {
+                "label": "What we don't know",
+                "text": "Which stores still order this way. The sales team named three, but there may be more."
+              },
+              {
+                "label": "Next",
+                "text": "List the active trading partners. If only a few are left, a standard EDI service may suit you better than a rewrite."
+              },
+              {
+                "label": "Plan for",
+                "text": "Testing with each store, if you do rewrite it."
+              }
+            ],
+            "findingIds": [
+              "I1:ns-soap-web-services"
+            ]
+          },
+          {
+            "title": "Two things approve sales orders",
+            "paragraphs": [
+              "A script and a workflow both deal with sales order approval. A second script applies discounts, and a third checks the form.",
+              "Finance believes the workflow decides. The script may be overruling it on some orders, but the export cannot tell us how often."
+            ],
+            "notes": [
+              {
+                "label": "Next",
+                "text": "Take five discounted orders and follow each one through. Then choose one place for approvals."
+              },
+              {
+                "label": "Plan for",
+                "text": "Finance and sales agreeing on the approval limits first."
+              }
+            ],
+            "findingIds": [
+              "C2:salesorder"
+            ]
+          }
+        ],
+        "canWait": [
+          {
+            "title": "Old catalog fields and the catalog request record.",
+            "text": "These look safe to retire.",
+            "findingIds": [
+              "F1:transaction-body",
+              "F2:custom-record-type",
+              "F1:customrecord-catalog-request"
+            ]
+          },
+          {
+            "title": "The gift wrap field.",
+            "text": "Ask the web team before removing it. The online store may use it in a way the export does not show.",
+            "findingIds": [
+              "F1:transaction-line"
+            ]
+          },
+          {
+            "title": "The season code field.",
+            "text": "Check whether buyers fill it from a spreadsheet import.",
+            "findingIds": [
+              "F1:item"
+            ]
+          }
+        ],
+        "leaveAlone": [],
+        "notCovered": []
+      },
       "report": {
         "summary": {
           "platform": "netsuite",
@@ -2082,10 +2163,10 @@
             "checkId": "S1",
             "category": "security",
             "severity": "high",
-            "title": "1 secret is stored in clear text",
-            "businessEffect": "Anyone who can read the configuration, or an export like this one, can sign in to the connected systems with these values.",
+            "title": "1 secret is stored as readable text",
+            "businessEffect": "Anyone who can read the configuration, or an export like this one, can read these values and use them to reach the connected systems.",
             "effectArea": "risk",
-            "whyItMatters": "The export holds passwords, keys or tokens as plain values. The scanner noted where they are and did not keep or show any value.",
+            "whyItMatters": "The export holds passwords, keys or tokens as plain values. The scanner noted where they are and did not keep or show any of them.",
             "nextStep": "Store the values as API secrets (Setup > Company > API Secrets), read them through the N/https secure string functions, then change each secret.",
             "affected": [
               "A password written into the script"
@@ -2098,19 +2179,15 @@
                 "detail": "A password written into the script (value not shown)"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 1,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "I2:outbound-call-from-suitescript",
             "checkId": "I2",
             "category": "integrations",
             "severity": "high",
-            "title": "Outbound call from SuiteScript: 1 connection sends data without encryption",
-            "businessEffect": "Customer, order or employee data on these connections can be read or changed on the way, which is a finding in any security audit.",
+            "title": "1 outbound call from SuiteScript sends data without encryption",
+            "businessEffect": "Data sent to wms.tidelark.example travels unencrypted, so anyone on the network path could read it. The export does not show what each connection carries.",
             "effectArea": "risk",
             "whyItMatters": "These connections use plain http, or have certificate checks or encryption turned off.",
             "nextStep": "Use the N/https module with an https address for each call.",
@@ -2125,11 +2202,7 @@
                 "detail": "Warehouse inventory sync to wms.tidelark.example: not encrypted, host wms.tidelark.example"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 2,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "C1:ns-suitescript-1",
@@ -2170,11 +2243,7 @@
                 "detail": "legacy_edi_bridge.js: SuiteScript 1.0 (nlapi functions, no @NApiVersion 2.x)"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 3,
-            "order": 5,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "C2:salesorder",
@@ -2182,9 +2251,9 @@
             "category": "custom-code",
             "severity": "medium",
             "title": "3 automation tools act on salesorder records",
-            "businessEffect": "Each time a record of this type is saved, 4 pieces of automation run in an order no one controls, so a change to one can break another and every release on it takes longer to test.",
+            "businessEffect": "Two user event scripts, a client script and a workflow all act on salesorder records. A change to any one of them means retesting all four.",
             "effectArea": "daily-work",
-            "whyItMatters": "Client script, User event script, Workflow all run on salesorder. Logic spread across tools is hard to follow and is the most common cause of failed upgrades and slow changes.",
+            "whyItMatters": "Client script, User event script, Workflow all act on salesorder. The logic for one record type is spread across tools that are built and tested in different places.",
             "nextStep": "Merge the user event scripts on this record type into one script per event, and remove workflow steps that repeat what the scripts do.",
             "affected": [
               "Sales order approval (user event script)",
@@ -2215,13 +2284,7 @@
                 "detail": "Workflow: Sales order approval routing"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 3,
-            "order": 6,
-            "dependsOn": [
-              "C1:ns-suitescript-1"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "I1:ns-soap-web-services",
@@ -2244,11 +2307,7 @@
                 "detail": "legacy_edi_bridge.js: SOAP web services, endpoint 2019.1"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 2,
-            "order": 4,
-            "dependsOn": []
+            "confidence": "confirmed"
           },
           {
             "id": "S3:password-sign-in",
@@ -2256,7 +2315,7 @@
             "category": "security",
             "severity": "medium",
             "title": "1 integration signs in with a user name and password",
-            "businessEffect": "When the password changes or the person leaves, these integrations stop. A leaked password gives full access as that user.",
+            "businessEffect": "When the password changes, or the account is disabled, Warehouse inventory sync to wms.tidelark.example stops until someone updates it. Anyone who gets the password has the same access as that account.",
             "effectArea": "risk",
             "whyItMatters": "Password sign-in cannot use multi-factor authentication and ties each integration to one account's password.",
             "nextStep": "Move each integration to token-based authentication or OAuth 2.0 with its own integration record.",
@@ -2271,21 +2330,15 @@
                 "detail": "Warehouse inventory sync to wms.tidelark.example: password sign-in"
               }
             ],
-            "confidence": "confirmed",
-            "effort": "S",
-            "wave": 1,
-            "order": 3,
-            "dependsOn": [
-              "I2:outbound-call-from-suitescript"
-            ]
+            "confidence": "confirmed"
           },
           {
             "id": "F1:transaction-body",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "low",
-            "title": "Transaction body: 3 custom fields are not used anywhere",
-            "businessEffect": "3 of 4 custom fields on Transaction body serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "Transaction body: 3 custom fields that nothing refers to",
+            "businessEffect": "Three of the four custom fields on Transaction body records look unused. Removing the ones nobody needs clears up screens and reports, and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No script, form, workflow, saved search or other object in the project refers to these fields.",
             "nextStep": "Check each field with its owners and any integration that writes to it, export its values with a saved search, then inactivate it before deleting it.",
@@ -2312,19 +2365,15 @@
                 "detail": "custbody_legacy_po_ref: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 7,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F1:item",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "low",
-            "title": "Item: 2 custom fields are not used anywhere",
-            "businessEffect": "2 of 2 custom fields on Item serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "Item: 2 custom fields that nothing refers to",
+            "businessEffect": "All two custom fields on Item records look unused. Removing the ones nobody needs clears up screens and reports, and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No script, form, workflow, saved search or other object in the project refers to these fields.",
             "nextStep": "Check each field with its owners and any integration that writes to it, export its values with a saved search, then inactivate it before deleting it.",
@@ -2345,19 +2394,15 @@
                 "detail": "custitem_season_code: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 8,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F1:customrecord-catalog-request",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "low",
-            "title": "customrecord_catalog_request: 1 custom field is not used anywhere",
-            "businessEffect": "1 of 1 custom fields on customrecord_catalog_request serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "customrecord_catalog_request: 1 custom field that nothing refers to",
+            "businessEffect": "Nothing refers to the customrecord_catalog_request object either, so it and its field can be checked and removed together.",
             "effectArea": "daily-work",
             "whyItMatters": "No script, form, workflow, saved search or other object in the project refers to these fields.",
             "nextStep": "Check each field with its owners and any integration that writes to it, export its values with a saved search, then inactivate it before deleting it.",
@@ -2372,21 +2417,15 @@
                 "detail": "custrecord_catreq_address: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 13,
-            "dependsOn": [
-              "F2:custom-record-type"
-            ]
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F1:customrecord-wholesale-tier",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "low",
-            "title": "customrecord_wholesale_tier: 1 custom field is not used anywhere",
-            "businessEffect": "1 of 2 custom fields on customrecord_wholesale_tier serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "customrecord_wholesale_tier: 1 custom field that nothing refers to",
+            "businessEffect": "One of the two custom fields on customrecord_wholesale_tier records looks unused. Removing the ones nobody needs clears up screens and reports, and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No script, form, workflow, saved search or other object in the project refers to these fields.",
             "nextStep": "Check each field with its owners and any integration that writes to it, export its values with a saved search, then inactivate it before deleting it.",
@@ -2401,19 +2440,15 @@
                 "detail": "custrecord_tier_fax_contact: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 11,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F1:entity",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "low",
-            "title": "Entity: 1 custom field is not used anywhere",
-            "businessEffect": "1 of 2 custom fields on Entity serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "Entity: 1 custom field that nothing refers to",
+            "businessEffect": "One of the two custom fields on Entity records looks unused. Removing the ones nobody needs clears up screens and reports, and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No script, form, workflow, saved search or other object in the project refers to these fields.",
             "nextStep": "Check each field with its owners and any integration that writes to it, export its values with a saved search, then inactivate it before deleting it.",
@@ -2428,19 +2463,15 @@
                 "detail": "custentity_old_crm_id: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 9,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F1:transaction-line",
             "checkId": "F1",
             "category": "unused-fields",
             "severity": "low",
-            "title": "Transaction line: 1 custom field is not used anywhere",
-            "businessEffect": "1 of 1 custom fields on Transaction line serve no one, yet they crowd screens and reports and must be mapped, tested and moved in every migration.",
+            "title": "Transaction line: 1 custom field that nothing refers to",
+            "businessEffect": "The only custom field on Transaction line records looks unused. Removing the ones nobody needs clears up screens and reports, and leaves fewer fields to map in a migration.",
             "effectArea": "daily-work",
             "whyItMatters": "No script, form, workflow, saved search or other object in the project refers to these fields.",
             "nextStep": "Check each field with its owners and any integration that writes to it, export its values with a saved search, then inactivate it before deleting it.",
@@ -2455,11 +2486,7 @@
                 "detail": "custcol_gift_wrap: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 10,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           },
           {
             "id": "F2:custom-record-type",
@@ -2467,7 +2494,7 @@
             "category": "unused-fields",
             "severity": "low",
             "title": "1 custom record type that nothing uses",
-            "businessEffect": "Unused objects still have to be secured, documented and moved in a migration, and they confuse people building reports.",
+            "businessEffect": "Unused objects still have to be secured, documented and moved in a migration, along with any data they hold.",
             "effectArea": "cost",
             "whyItMatters": "Nothing else in the export refers to these objects.",
             "nextStep": "Confirm with the owners that no integration or report outside the export uses them, archive their data, then remove them.",
@@ -2482,11 +2509,7 @@
                 "detail": "customrecord_catalog_request: no reference found"
               }
             ],
-            "confidence": "needs-confirmation",
-            "effort": "S",
-            "wave": 4,
-            "order": 12,
-            "dependsOn": []
+            "confidence": "needs-confirmation"
           }
         ],
         "isSample": true

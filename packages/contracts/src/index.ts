@@ -12,7 +12,6 @@ export const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const;
 export const CATEGORIES = ['custom-code', 'unused-fields', 'integrations', 'security'] as const;
 export const CHECK_IDS = ['C1', 'C2', 'F1', 'F2', 'I1', 'I2', 'S1', 'S2', 'S3'] as const;
 export const BANDS = ['healthy', 'needs-attention', 'at-risk', 'critical'] as const;
-export const EFFORTS = ['S', 'M', 'L', 'XL'] as const;
 /** What a finding costs the business: money, exposure, or time lost in daily work. */
 export const EFFECT_AREAS = ['cost', 'risk', 'daily-work'] as const;
 
@@ -21,7 +20,6 @@ export const SeveritySchema = z.enum(SEVERITIES);
 export const CategorySchema = z.enum(CATEGORIES);
 export const CheckIdSchema = z.enum(CHECK_IDS);
 export const BandSchema = z.enum(BANDS);
-export const EffortSchema = z.enum(EFFORTS);
 export const EffectAreaSchema = z.enum(EFFECT_AREAS);
 
 export type Platform = z.infer<typeof PlatformSchema>;
@@ -29,7 +27,6 @@ export type Severity = z.infer<typeof SeveritySchema>;
 export type Category = z.infer<typeof CategorySchema>;
 export type CheckId = z.infer<typeof CheckIdSchema>;
 export type Band = z.infer<typeof BandSchema>;
-export type Effort = z.infer<typeof EffortSchema>;
 export type EffectArea = z.infer<typeof EffectAreaSchema>;
 
 const IsoDate = z.iso.date();
@@ -123,18 +120,10 @@ export const PreviewResultSchema = z.object({
 });
 export type PreviewResult = z.infer<typeof PreviewResultSchema>;
 
-export const PlannedFindingSchema = FindingSchema.extend({
-  effort: EffortSchema,
-  wave: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-  order: z.number().int().min(1),
-  dependsOn: z.array(z.string()),
-});
-export type PlannedFinding = z.infer<typeof PlannedFindingSchema>;
-
 /** Demo only: the full report is never produced for real clients by this project. */
 export const FullReportSchema = z.object({
   summary: ScanSummarySchema,
-  findings: z.array(PlannedFindingSchema),
+  findings: z.array(FindingSchema),
   isSample: z.literal(true),
 });
 export type FullReport = z.infer<typeof FullReportSchema>;
@@ -196,18 +185,39 @@ export const SampleCompanySchema = z.object({
 });
 export type SampleCompany = z.infer<typeof SampleCompanySchema>;
 
-export const WaveSchema = z.object({
-  wave: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-  title: z.string(),
-  text: z.string(),
+/** The labelled notes under a section of the sample report, in the order they are shown. */
+export const REPORT_NOTE_LABELS = ['What we don\'t know', 'Next', 'Plan for', 'Timing'] as const;
+export const ReportNoteSchema = z.object({ label: z.enum(REPORT_NOTE_LABELS), text: z.string().min(1) });
+export type ReportNote = z.infer<typeof ReportNoteSchema>;
+
+/** One numbered section of the sample report, and the findings it covers. */
+export const ReportSectionSchema = z.object({
+  title: z.string().min(1),
+  paragraphs: z.array(z.string().min(1)).min(1),
+  notes: z.array(ReportNoteSchema),
+  findingIds: z.array(z.string()),
 });
-export type Wave = z.infer<typeof WaveSchema>;
+export type ReportSection = z.infer<typeof ReportSectionSchema>;
+
+/** An item under "What can wait", and the findings it covers. */
+export const ReportItemSchema = z.object({ title: z.string().min(1), text: z.string().min(1), findingIds: z.array(z.string()) });
+export type ReportItem = z.infer<typeof ReportItemSchema>;
+
+/** The written sample report: what a Sphere engineer would write after a review. No time estimates. */
+export const SampleWriteupSchema = z.object({
+  inShort: z.array(z.string().min(1)).min(1),
+  sections: z.array(ReportSectionSchema).min(1),
+  canWait: z.array(ReportItemSchema),
+  leaveAlone: z.array(z.string().min(1)),
+  notCovered: z.array(z.string().min(1)),
+});
+export type SampleWriteup = z.infer<typeof SampleWriteupSchema>;
 
 export const DemoSampleSchema = z.object({
   platform: PlatformSchema,
   company: SampleCompanySchema,
-  /** The four waves of the sample fix plan, as a Sphere engineer would set them. */
-  waves: z.array(WaveSchema).length(4),
+  /** The written report, as a Sphere engineer would write it after a review. */
+  writeup: SampleWriteupSchema,
   report: FullReportSchema,
 });
 export type DemoSample = z.infer<typeof DemoSampleSchema>;

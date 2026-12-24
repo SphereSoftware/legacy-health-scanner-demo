@@ -5,14 +5,8 @@ import {
 } from '@lhs/ui';
 import { NEXT_STEPS, links } from '../config/links';
 import { usePageTitle, usePlatform } from '../Layout';
-import { categoryPath, findingPath, findingsFor, platformPath, sampleFor } from '../data';
+import { SAMPLE_SCOPE, categoryPath, findingPath, findingsFor, platformPath, sampleFor } from '../data';
 import { NotFound } from './NotFound';
-
-const STEPS = [
-  { title: 'Demo', text: 'Click through a sample scan of a fictional company. No setup, no real data.' },
-  { title: 'Preview', text: 'Request access, then run the preview in your own environment on one export from your system. The export never leaves your computer.' },
-  { title: 'Full report', text: 'Every finding, with effort estimates and a recommended order of fixes, set by a Sphere engineer. Free of charge.' },
-];
 
 export function Overview() {
   const platform = usePlatform();
@@ -24,31 +18,33 @@ export function Overview() {
   const top = findings.slice(0, 3);
 
   return (
-    <div className="space-y-12">
-      <section className="max-w-4xl">
-        <p className="font-accent text-lg italic text-ink-muted">Free health check for CRM and ERP systems</p>
-        <h1 tabIndex={-1} className="mt-1 text-4xl font-semibold tracking-tight outline-none sm:text-5xl">
+    <div className="space-y-6">
+      <section>
+        <p className="font-accent italic text-ink-muted">Free health check for CRM and ERP systems</p>
+        <h1 tabIndex={-1} className="mt-1 text-3xl font-semibold tracking-tight outline-none lg:text-4xl">
           How outdated and over-customized is your CRM or ERP?
         </h1>
-        <p className="mt-4 text-lg text-ink-muted">
-          The Legacy Health Scanner reads one export from Salesforce, Dynamics 365, SAP or NetSuite. It gives a health
-          score, four problem areas and the findings to fix first.
+        <p className="mt-2 text-ink-muted">
+          One export from Salesforce, Dynamics 365, SAP or NetSuite gives a health score, four problem areas and the
+          findings to fix first.
         </p>
       </section>
 
-      <section aria-labelledby="sample-heading" className="space-y-4">
-        <h2 id="sample-heading" className="text-sm font-semibold uppercase tracking-wide text-ink-muted">See a sample scan for your platform</h2>
-        <PlatformPicker
-          current={platform}
-          label="Sample platform"
-          renderLink={(p, cls, children, current) => (
-            <Link to={platformPath(p)} className={cls} aria-current={current ? 'page' : undefined}>{children}</Link>
-          )}
-        />
+      <section aria-labelledby="sample-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="sample-heading" className="text-sm font-semibold uppercase tracking-wide text-ink-muted">See a sample scan for your platform</h2>
+          <PlatformPicker
+            current={platform}
+            label="Sample platform"
+            renderLink={(p, cls, children, current) => (
+              <Link to={platformPath(p)} className={cls} aria-current={current ? 'page' : undefined}>{children}</Link>
+            )}
+          />
+        </div>
 
         <div className="rounded-card border border-surface-3 bg-surface shadow-sm">
-          <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,20rem)_1fr]">
-            <div className="flex flex-col items-center gap-3 text-center">
+          <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_1fr]">
+            <div className="flex flex-col items-center gap-2 text-center">
               <p className="text-sm text-ink-muted">
                 <strong className="text-ink">{sample.company.name}</strong> · {PLATFORM_LABELS[platform]} {PLATFORM_KIND[platform]}
               </p>
@@ -61,7 +57,9 @@ export function Overview() {
               <Link to={platformPath(platform, 'score')} className="text-sm font-semibold">How this score is built</Link>
             </div>
             <div className="space-y-4">
-              <p className="text-sm text-ink-muted">{sample.company.about} <span className="whitespace-nowrap">(Fictional company.)</span></p>
+              <p className="text-sm text-ink-muted">
+                {sample.company.about} <span className="whitespace-nowrap">(Fictional company.)</span> {SAMPLE_SCOPE}
+              </p>
               <CategoryCards
                 layout="grid"
                 categories={summary.categories}
@@ -102,19 +100,6 @@ export function Overview() {
         requestAccessUrl={links.requestAccess(platform)}
         nextSteps={NEXT_STEPS}
       />
-
-      <section aria-labelledby="steps-heading">
-        <h2 id="steps-heading" className="text-xl font-semibold">Three steps</h2>
-        <ol className="mt-4 grid gap-4 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className={`rounded-card border p-5 ${i === 0 ? 'border-brand-strong bg-tint' : 'border-surface-3 bg-surface'}`}>
-              <p className="text-sm text-ink-muted">Step {i + 1}{i === 0 ? ' · You are here' : ''}</p>
-              <h3 className="mt-1 text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CATEGORIES, CATEGORY_OF_CHECK, CHECK_IDS, DemoDataSchema, FindingSchema, FullReportSchema, PreviewResultSchema, ScanSummarySchema,
+  CATEGORIES, CATEGORY_OF_CHECK, CHECK_IDS, DemoDataSchema, FindingSchema, FullReportSchema, PreviewResultSchema, ReportNoteSchema,
+  ScanSummarySchema,
 } from '../src';
 
 const finding = {
-  id: 'C1:sf-api-21-30', checkId: 'C1', category: 'custom-code', severity: 'critical',
+  id: 'C1:sf-workflow-rules', checkId: 'C1', category: 'custom-code', severity: 'critical',
   title: 'Apex code on API versions that Salesforce has retired',
   businessEffect: 'Deployments of this code fail, so fixes to billing wait.', effectArea: 'risk',
   whyItMatters: 'w', nextStep: 'n',
@@ -44,10 +45,13 @@ describe('contracts', () => {
   });
 
   it('marks the full report as a sample', () => {
-    const planned = { ...finding, effort: 'M', wave: 2, order: 11, dependsOn: [] };
-    expect(FullReportSchema.safeParse({ summary, findings: [planned], isSample: true }).success).toBe(true);
-    expect(FullReportSchema.safeParse({ summary, findings: [planned], isSample: false }).success).toBe(false);
-    expect(FullReportSchema.safeParse({ summary, findings: [{ ...planned, wave: 5 }], isSample: true }).success).toBe(false);
+    expect(FullReportSchema.safeParse({ summary, findings: [finding], isSample: true }).success).toBe(true);
+    expect(FullReportSchema.safeParse({ summary, findings: [finding], isSample: false }).success).toBe(false);
+  });
+
+  it('labels report notes only with the known labels', () => {
+    expect(ReportNoteSchema.safeParse({ label: 'Next', text: 'Check ten renewals.' }).success).toBe(true);
+    expect(ReportNoteSchema.safeParse({ label: 'Effort', text: '2 to 6 weeks' }).success).toBe(false);
   });
 
   it('needs one demo sample per platform', () => {
