@@ -1,12 +1,31 @@
 import type { ReactNode } from 'react';
 import type { Finding } from '@lhs/contracts';
-import { CATEGORY_LABELS } from '../labels';
+import { CATEGORY_LABELS, EFFECT_LABELS } from '../labels';
 import { formatDate } from '../format';
 import { SeverityBadge } from './Severity';
 
-export function FindingBody({ finding }: { finding: Finding }) {
+/** The business effect, shown before any technical detail. */
+export function BusinessEffect({ finding, compact = false }: { finding: Finding; compact?: boolean }) {
+  return (
+    <p className={`flex gap-2 ${compact ? 'text-sm' : 'rounded-card bg-tint p-4 text-base'}`}>
+      <span className="shrink-0 font-semibold text-brand-strong">
+        {EFFECT_LABELS[finding.effectArea]}:
+      </span>
+      <span>{finding.businessEffect}</span>
+    </p>
+  );
+}
+
+/** Affected items, with "and N more" when the list was cut. */
+export function affectedText(finding: Finding): string {
+  const more = finding.affectedCount - finding.affected.length;
+  return `${finding.affected.join(', ')}${more > 0 ? `, and ${more} more` : ''}`;
+}
+
+export function FindingBody({ finding, showEffect = true }: { finding: Finding; showEffect?: boolean }) {
   return (
     <div className="space-y-4 text-sm leading-relaxed">
+      {showEffect && <BusinessEffect finding={finding} />}
       <div>
         <h4 className="font-semibold">Why it matters</h4>
         <p className="mt-1">{finding.whyItMatters}</p>
@@ -15,10 +34,10 @@ export function FindingBody({ finding }: { finding: Finding }) {
         <h4 className="font-semibold">Next step</h4>
         <p className="mt-1">{finding.nextStep}</p>
       </div>
-      {finding.affectedSystems.length > 0 && (
+      {finding.affected.length > 0 && (
         <div>
-          <h4 className="font-semibold">Affected systems</h4>
-          <p className="mt-1">{finding.affectedSystems.join(', ')}</p>
+          <h4 className="font-semibold">Affected ({finding.affectedCount})</h4>
+          <p className="mt-1 break-words">{affectedText(finding)}</p>
         </div>
       )}
       <div>
@@ -33,8 +52,8 @@ export function FindingBody({ finding }: { finding: Finding }) {
         </ul>
       </div>
       <p className="text-ink-muted">
-        Confidence: {finding.confidence === 'confirmed' ? 'confirmed from the files' : 'needs confirmation'}
-        {finding.supportEnded ? `. Support ended ${formatDate(finding.supportEnded)}` : ''}.
+        Confidence: {finding.confidence === 'confirmed' ? 'confirmed from the export' : 'needs confirmation with your team'}
+        {finding.deadline ? `. Vendor date: ${formatDate(finding.deadline)}` : ''}.
       </p>
     </div>
   );
@@ -49,7 +68,7 @@ export interface FindingCardProps {
   defaultOpen?: boolean;
 }
 
-/** A finding that expands to show why it matters, the next step, evidence and confidence. */
+/** A finding that leads with its business effect and expands to the technical detail. */
 export function FindingCard({ finding, rank, detailLink, defaultOpen = false }: FindingCardProps) {
   return (
     <details className="group rounded-card border border-surface-3 bg-surface" open={defaultOpen}>
@@ -58,12 +77,10 @@ export function FindingCard({ finding, rank, detailLink, defaultOpen = false }: 
           {rank !== undefined && <span className="w-6 text-right text-sm tabular-nums text-ink-muted">{rank}.</span>}
           <SeverityBadge severity={finding.severity} />
         </span>
-        <span className="flex-1">
+        <span className="flex-1 space-y-1">
           <span className="block font-semibold">{finding.title}</span>
-          <span className="mt-0.5 block text-sm text-ink-muted">
-            {CATEGORY_LABELS[finding.category]}
-            {finding.affectedSystems.length > 0 ? ` · ${finding.affectedSystems.join(', ')}` : ''}
-          </span>
+          <span className="block"><BusinessEffect finding={finding} compact /></span>
+          <span className="block text-sm text-ink-muted">{CATEGORY_LABELS[finding.category]}</span>
         </span>
         <span className="text-sm font-semibold text-brand-strong" aria-hidden="true">
           <span className="group-open:hidden">Show details</span>
@@ -71,7 +88,7 @@ export function FindingCard({ finding, rank, detailLink, defaultOpen = false }: 
         </span>
       </summary>
       <div className="border-t border-surface-3 p-4">
-        <FindingBody finding={finding} />
+        <FindingBody finding={finding} showEffect={false} />
         {detailLink && <div className="mt-4">{detailLink}</div>}
       </div>
     </details>

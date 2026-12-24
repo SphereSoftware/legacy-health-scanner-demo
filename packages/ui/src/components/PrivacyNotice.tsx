@@ -39,9 +39,9 @@ export function PrivacyNotice({ companyPolicyUrl }: { companyPolicyUrl: string }
       <section aria-labelledby="privacy-preview" className="space-y-2">
         <h2 id="privacy-preview" className="text-xl font-semibold">The preview</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li>It runs entirely on your computer and makes no network requests. It works without an internet connection.</li>
-          <li>The files you choose are read in memory only. They are never written to disk, logged or sent anywhere, and they are gone when the scan ends.</li>
-          <li>Passwords and keys in a configuration file are recorded as present, with their location. Their values are never kept, shown or logged.</li>
+          <li>It runs entirely in your own environment and makes no network requests. It works without an internet connection.</li>
+          <li>The export you choose is read in memory only. It is never written to disk, logged or sent anywhere, and it is gone when the scan ends.</li>
+          <li>Passwords, keys and tokens in an export are recorded as present, with their location. Their values are never kept, shown or logged.</li>
           <li>Its log lists only the request method, route, status and duration. It never contains file names, file content or results.</li>
           <li>"Save summary" saves the result as a file on your computer. What you do with that file is up to you.</li>
         </ul>

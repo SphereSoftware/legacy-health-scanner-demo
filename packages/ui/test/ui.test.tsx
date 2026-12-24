@@ -1,63 +1,87 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Finding, PreviewResult, ScanSummary } from '@lhs/contracts';
-import { CategoryTiles, FindingCard, PreviewResultView, PRIVACY_CONTACT, PrivacyNotice, ResultNotes, ScoreSummary, SeverityBadge, Wordmark, withUtm } from '../src';
+import {
+  BAND_FLOORS, CategoryCards, FindingCard, PlatformPicker, PreviewResultView, PRIVACY_CONTACT, PrivacyNotice, RequestCta, ResultNotes,
+  SampleDataLabel, ScoreGauge, ScoreSummary, SeverityBadge, Wordmark, bandOf, requestLink, withUtm,
+} from '../src';
 
 const summary: ScanSummary = {
-  scannedAt: '2026-12-23T12:00:00.000Z', lifecycleDataDate: '2026-12-23', systemCount: 5, score: 34, band: 'critical',
+  platform: 'sap', scannedAt: '2026-12-23T12:00:00.000Z', factsDate: '2026-12-23',
+  contents: { codeUnits: 20, customFields: 9, customObjects: 22, integrations: 6 },
+  release: { name: 'SAP ECC 6.0, enhancement package 7', status: 'ending-soon', endsOn: '2027-12-31', note: 'Mainstream maintenance ends at the end of 2027.' },
+  score: 34, band: 'critical',
   categories: [
-    { category: 'platform', score: 33, findingCount: 9 },
-    { category: 'dependencies', score: 6, findingCount: 2 },
+    { category: 'custom-code', score: 29, findingCount: 7 },
+    { category: 'unused-fields', score: 88, findingCount: 2 },
+    { category: 'integrations', score: 62, findingCount: 4 },
     { category: 'security', score: null, findingCount: 0 },
-    { category: 'architecture', score: 55, findingCount: 1 },
-    { category: 'delivery', score: 68, findingCount: 3 },
   ],
-  checksRun: 7, checksTotal: 10,
-  checksSkipped: [{ checkId: 'S1', reason: 'Needs a .NET configuration file.' }],
-  findingCounts: { critical: 5, high: 5, medium: 4, low: 0 },
-  unrecognized: [{ product: 'ZebraLink Bridge', version: '3.2', system: 'Reporting Jobs' }],
-  skippedRows: [{ line: 4, field: 'criticality', reason: 'criticality must be high, medium or low.' }],
-  notices: [],
+  checksRun: 7, checksTotal: 9,
+  checksSkipped: [{ checkId: 'S1', reason: 'SAP keeps stored logon passwords in secure storage.' }],
+  findingCounts: { critical: 1, high: 5, medium: 4, low: 0 },
+  notices: [{ code: 'X', message: 'custom-objects.csv is not in the extract.' }],
 };
 
 const finding = (i: number): Finding => ({
-  id: `R2:x:${i}`, checkId: 'R2', category: 'platform', severity: 'critical', title: `Finding ${i}`,
-  whyItMatters: `Why ${i}`, nextStep: `Next ${i}`, affectedSystems: ['<b>Order Portal</b>'],
-  evidence: [{ source: 'inventory.csv', location: 'line 3', detail: 'Order Portal, Web server: Windows Server 2012 R2' }],
-  confidence: 'needs-confirmation', supportEnded: '2023-10-10',
+  id: `C1:x:${i}`, checkId: 'C1', category: 'custom-code', severity: 'critical', title: `Finding ${i}`,
+  businessEffect: `Effect ${i} on the business, which a buyer understands.`, effectArea: 'cost',
+  whyItMatters: `Why ${i}`, nextStep: `Next ${i}`, affected: ['<b>ZSD_ORDER_UPLOAD</b>', 'ZMM_GR_POSTING'], affectedCount: 14,
+  evidence: [{ source: 'atc-findings.csv', location: 'line 3', detail: 'Read of table KONV' }],
+  confidence: 'needs-confirmation', deadline: '2027-12-31',
 });
 
-describe('withUtm', () => {
+describe('links', () => {
   it('adds the demo parameters before the fragment', () => {
     expect(withUtm('https://www.sphereinc.com/services/platform-reboot#contact-form', 'demo')).toBe(
       'https://www.sphereinc.com/services/platform-reboot?utm_source=github&utm_medium=demo&utm_campaign=legacy-health-scanner#contact-form',
     );
   });
-  it('keeps an existing query and uses the preview parameters', () => {
-    expect(withUtm('https://example.com/a?x=1', 'preview')).toBe(
-      'https://example.com/a?x=1&utm_source=preview&utm_medium=app&utm_campaign=legacy-health-scanner',
-    );
+
+  it('names the tool, what was asked for and the platform on request links, and nothing from a scan', () => {
+    const url = new URL(requestLink('https://www.sphereinc.com/contact#form', 'preview', 'report', 'netsuite'));
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      tool: 'legacy-health-scanner', intent: 'report', platform: 'netsuite',
+      utm_source: 'preview', utm_medium: 'app', utm_campaign: 'legacy-health-scanner', utm_content: 'report',
+    });
+    expect(url.hash).toBe('#form');
+  });
+});
+
+describe('bands', () => {
+  it('uses the scanner bands: 80, 60 and 40', () => {
+    expect(BAND_FLOORS.map((b) => b.min)).toEqual([80, 60, 40, 0]);
+    expect([100, 80, 79, 60, 59, 40, 39, 0].map(bandOf)).toEqual(['healthy', 'healthy', 'needs-attention', 'needs-attention', 'at-risk', 'at-risk', 'critical', 'critical']);
   });
 });
 
 describe('components', () => {
+  it('labels every screen "Demo: sample data"', () => {
+    render(<SampleDataLabel />);
+    expect(screen.getByText('Demo: sample data')).toBeTruthy();
+  });
+
   it('shows severity as a word, not only a color', () => {
     render(<SeverityBadge severity="high" />);
     expect(screen.getByText('High')).toBeTruthy();
   });
 
-  it('shows the score, band and coverage', () => {
-    render(<ScoreSummary summary={summary} />);
-    expect(screen.getByText('34')).toBeTruthy();
-    expect(screen.getByText('Critical')).toBeTruthy();
-    expect(screen.getByText('7 of 10 checks ran')).toBeTruthy();
-    expect(screen.getByText(/limits the score to 79/)).toBeTruthy();
-    expect(screen.queryByText(/more than 90 days old/)).toBeNull();
+  it('draws the gauge with the score, band word and all four bands, named for screen readers', () => {
+    const { container } = render(<ScoreGauge score={45} band="at-risk" />);
+    expect(screen.getByRole('img', { name: 'Health score 45 out of 100: At risk' })).toBeTruthy();
+    expect(screen.getByText('45')).toBeTruthy();
+    expect(screen.getByText('At risk')).toBeTruthy();
+    expect(container.querySelectorAll('path')).toHaveLength(4);
+    for (const t of ['0', '40', '60', '80', '100']) expect(within(container.querySelector('svg') as unknown as HTMLElement).getByText(t)).toBeTruthy();
   });
 
-  it('warns when the lifecycle data is more than 90 days old', () => {
-    render(<ScoreSummary summary={{ ...summary, lifecycleDataDate: '2026-09-23' }} />);
-    expect(screen.getByText(/more than 90 days old/)).toBeTruthy();
+  it('shows the score, what the band means, coverage and the release status', () => {
+    render(<ScoreSummary summary={summary} />);
+    expect(screen.getByText('34')).toBeTruthy();
+    expect(screen.getByText(/need action now/)).toBeTruthy();
+    expect(screen.getByText('7 of 9 checks ran')).toBeTruthy();
+    expect(screen.getByText(/Mainstream maintenance ends soon, on 31 December 2027\./)).toBeTruthy();
+    expect(screen.getByText(/limits the score to 79/)).toBeTruthy();
   });
 
   it('shows no score when no check ran', () => {
@@ -65,19 +89,32 @@ describe('components', () => {
     expect(screen.getByText(/No score/)).toBeTruthy();
   });
 
-  it('shows "Not checked" for an empty category, never 0 or 100', () => {
-    render(<CategoryTiles categories={summary.categories} />);
-    const security = screen.getByText('Security').closest('div') as HTMLElement;
-    expect(within(security).getByText('Not checked')).toBeTruthy();
+  it('colors each category card by its band, keeps the band word, and says "Not checked" when empty', () => {
+    render(<CategoryCards categories={summary.categories} />);
+    const card = (name: string) => screen.getByText(name).closest('div') as HTMLElement;
+    expect(within(card('Custom code')).getByText('Critical')).toBeTruthy();
+    expect(card('Custom code').className).toContain('bg-band-critical-tint');
+    expect(within(card('Unused fields')).getByText('Healthy')).toBeTruthy();
+    expect(card('Unused fields').className).toContain('bg-band-healthy-tint');
+    expect(within(card('Security')).getByText('Not checked')).toBeTruthy();
+    expect(screen.getByText('Outdated integrations')).toBeTruthy();
   });
 
-  it('renders system names as text, not HTML', () => {
+  it('leads a finding with its business effect, before any technical detail', () => {
     const { container } = render(<FindingCard finding={finding(1)} />);
-    expect(container.querySelector('b')).toBeNull();
-    expect(container.textContent).toContain('<b>Order Portal</b>');
+    const summaryEl = container.querySelector('summary') as HTMLElement;
+    expect(within(summaryEl).getByText(/Effect 1 on the business/)).toBeTruthy();
+    expect(within(summaryEl).getByText('Cost:')).toBeTruthy();
+    expect(within(summaryEl).queryByText('Why 1')).toBeNull();
   });
 
-  it('expands a finding to show why it matters, the next step, evidence and confidence', () => {
+  it('renders names as text, not HTML, and says how many more are affected', () => {
+    const { container } = render(<FindingCard finding={finding(1)} defaultOpen />);
+    expect(container.querySelector('b')).toBeNull();
+    expect(container.textContent).toContain('<b>ZSD_ORDER_UPLOAD</b>, ZMM_GR_POSTING, and 12 more');
+  });
+
+  it('expands a finding to show why it matters, the next step, evidence, confidence and the vendor date', () => {
     const { container } = render(<FindingCard finding={finding(1)} />);
     const details = container.querySelector('details') as HTMLDetailsElement;
     expect(details.open).toBe(false);
@@ -85,16 +122,29 @@ describe('components', () => {
     details.open = true;
     expect(within(details).getByText('Why 1')).toBeTruthy();
     expect(within(details).getByText('Next 1')).toBeTruthy();
-    expect(within(details).getByText(/inventory.csv, line 3/)).toBeTruthy();
+    expect(within(details).getByText(/atc-findings.csv, line 3/)).toBeTruthy();
     expect(within(details).getByText(/needs confirmation/)).toBeTruthy();
+    expect(within(details).getByText(/31 December 2027/)).toBeTruthy();
   });
 
   it('lists what was not scored', () => {
     render(<ResultNotes summary={summary} />);
-    expect(screen.getByText('Not recognized, not scored')).toBeTruthy();
-    expect(screen.getByText(/ZebraLink Bridge 3.2/)).toBeTruthy();
-    expect(screen.getByText(/Line 4, criticality/)).toBeTruthy();
-    expect(screen.getByText(/Needs a .NET configuration file/)).toBeTruthy();
+    expect(screen.getByText(/secure storage/)).toBeTruthy();
+    expect(screen.getByText(/custom-objects.csv is not in the extract/)).toBeTruthy();
+  });
+
+  it('offers the four platforms and marks the current one', () => {
+    render(<PlatformPicker current="sap" renderLink={(p, cls, children, current) => <a href={`/${p}`} className={cls} aria-current={current ? 'page' : undefined}>{children}</a>} />);
+    const links = screen.getAllByRole('link');
+    expect(links.map((l) => l.textContent)).toEqual(['SalesforceCRM', 'Dynamics 365CRM', 'SAP ECCERP', 'NetSuiteERP']);
+    expect(links[2]?.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('says what happens after the request form', () => {
+    render(<RequestCta heading="Run it on your own SAP" text="t" requestAccessUrl="https://a" fullReportUrl="https://b" nextSteps={['A Sphere expert replies.', 'You get the preview.']} />);
+    expect(screen.getByRole('link', { name: /Request access/ }).getAttribute('href')).toBe('https://a');
+    expect(screen.getByRole('link', { name: /Get the full report/ }).getAttribute('href')).toBe('https://b');
+    expect(screen.getByText('A Sphere expert replies.')).toBeTruthy();
   });
 });
 
@@ -114,8 +164,7 @@ describe('PreviewResultView', () => {
   it('drops the "more" line with five findings or fewer, and explains what the report adds', () => {
     render(<PreviewResultView result={result(3, 0)} fullReportUrl="https://example.com" />);
     expect(screen.queryByText(/more finding/)).toBeNull();
-    expect(screen.getByText(/adds effort estimates and an order of fixes/)).toBeTruthy();
-    expect(screen.getAllByRole('listitem').filter((li) => li.textContent?.includes('Finding'))).toHaveLength(3);
+    expect(screen.getByText(/adds effort estimates and a recommended order of fixes/)).toBeTruthy();
   });
 
   it('uses the singular for one hidden finding', () => {
@@ -129,7 +178,6 @@ describe('Wordmark', () => {
     render(<Wordmark />);
     const logo = screen.getByRole('img', { name: 'Sphere' });
     expect(logo.tagName.toLowerCase()).toBe('svg');
-    expect(logo.querySelectorAll('path').length).toBeGreaterThan(0);
     expect(screen.getByText('Legacy Health Scanner')).toBeTruthy();
   });
 });

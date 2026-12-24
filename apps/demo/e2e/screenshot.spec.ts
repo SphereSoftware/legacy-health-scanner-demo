@@ -9,7 +9,7 @@ const out = process.env.SCREENSHOT_OUT;
 test('README screenshot', async ({ page }) => {
   test.skip(!out, 'Set SCREENSHOT_OUT to write the screenshot.');
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('./score');
+  await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: out as string });
 });

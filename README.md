@@ -1,29 +1,35 @@
 # Legacy Health Scanner demo
 
-A click-through demo of the Legacy Health Scanner by Sphere: one health score, and a ranked list of
-what to fix first, for older business systems.
+**[View live demo →](https://spheresoftware.github.io/legacy-health-scanner-demo/)**
 
-> **This is a demo with sample data. The scanner is not in this repository.**
-> Every company, system and finding shown here is fictional. The scanner itself is available on request.
+> **Demo: sample data.** This is a click-through demo with fictional companies. The scanner is not in
+> this repository; it is available on request.
 
-![The health score screen of the demo, showing a score of 34 out of 100 for a fictional company](docs/screenshot.png)
+How outdated and over-customized is your CRM or ERP? The Legacy Health Scanner by Sphere reads one
+export from **Salesforce, Microsoft Dynamics 365, SAP ECC or Oracle NetSuite** and gives a health score,
+four problem areas and the findings to fix first.
+
+![A walkthrough of the demo: the health score of a fictional Salesforce company, the SAP sample, the top findings, one finding with its business effect, and the order of fixes in the full report](docs/walkthrough.gif)
 
 ## What the tool answers
 
-"How outdated is our system, and what should we worry about first?"
+"Which parts of our system will slow down or block the next upgrade or migration, and what do we fix
+first?" Each finding starts with what it costs or risks the business, followed by the evidence an
+engineer can check and a next step.
 
-The scanner reads two files that most teams can export in minutes: a system inventory and a .NET
-configuration file. It then gives one score that a manager can read, with findings an engineer can check.
-It combines four things in one ranked list:
+| Area | What it looks for |
+|---|---|
+| **Custom code** | Code and automation on retired API versions or deprecated tools; several automation tools acting on one record type |
+| **Unused fields** | Custom fields, objects, tables and code that nothing uses |
+| **Outdated integrations** | Connections on retired or deprecated interfaces; connections without encryption |
+| **Security** | Secrets stored in clear text; broad administrator access; integrations that sign in with a password |
 
-- **Support dates** for runtimes, operating systems, databases, libraries and application servers.
-- **Risky settings**, such as passwords in clear text or detailed error pages shown to visitors.
-- **Modernization blockers**: technology with no direct upgrade path.
-- **Delivery risk**: systems with no owner, no automated tests or no recent release.
+The scanner reads configuration only: a Salesforce Metadata API retrieve, a Dynamics 365 solution export,
+SAP table extracts, or a NetSuite SDF project. It never reads business records, needs no connection to
+your system and sends nothing anywhere. A check that cannot run on an export is shown as not run and is
+left out of the score.
 
-It needs no source code, no cloud account and no connection to your systems.
-
-## Run the demo
+## Run the demo locally
 
 You need Node.js 24 or later and Git.
 
@@ -43,47 +49,41 @@ Other commands: `pnpm test` (unit tests), `pnpm e2e` (browser tests), `pnpm buil
 
 ## Request access
 
-The preview runs the real scanner on your own files, on your own computer.
-[Request access on the Sphere website](https://www.sphereinc.com/services/platform-reboot?utm_source=github&utm_medium=demo&utm_campaign=legacy-health-scanner#contact-form).
-After the preview, you can ask for the full report: every finding, with effort estimates and an order of fixes.
+1. [Request access on the Sphere website](https://www.sphereinc.com/services/platform-reboot?tool=legacy-health-scanner&intent=access&utm_source=github&utm_medium=readme&utm_campaign=legacy-health-scanner#contact-form). It takes about a minute.
+2. A Sphere modernization expert replies to set up a short call.
+3. You get a download link for the preview, which runs on your own computer on one export and shows your
+   score and top five findings.
 
-## What the preview checks
-
-| Area | Checks |
-|---|---|
-| Platform | Runtime, operating system and database out of support; support ending within 12 months |
-| Dependencies | Library, framework or application server out of support |
-| Security | Secrets in clear text; unsafe production settings; weak cryptography or cookie protection |
-| Architecture | Technology with no direct upgrade path |
-| Delivery | Systems with no owner, no automated tests or no release in two years |
-
-Products are matched by exact name. Anything the scanner does not recognize is shown as
-"Not recognized, not scored", never guessed. The score always shows how many of the ten checks ran.
+After the preview you can ask for the full report: every finding, with effort estimates and a
+recommended order of fixes.
 
 ## Privacy
 
 - This demo makes no network requests after it loads: no analytics, no remote fonts, no tracking.
-- The preview runs on your own computer. Your files are read in memory and never leave it.
+- The preview runs on your own computer. Your export is read in memory and never leaves it.
 - Passwords and keys are recorded as present. Their values are never kept or shown.
 
 The full privacy notice is the demo's Privacy page (`/privacy`).
 
 ## Limits
 
-The result is an automated first look based on the files provided. It is not a security audit.
-It does not read source code or connect to your systems. The check weights are Sphere's own
-judgment, not an industry standard; the demo's "How it works" page shows the method.
+The result is an automated first look based on one export. It is not a security audit. The check
+weights are Sphere's own judgment, not an industry standard; the demo's "How it works" page shows the
+method.
 
 ## What is in this repository
 
 - `apps/demo`: the demo app (React, Vite, Tailwind CSS).
 - `packages/ui`: the screens shared with the preview.
 - `packages/contracts`: the data formats for scan results.
-- `apps/demo/src/data/demo-data.json`: precomputed sample results for the fictional company.
+- `apps/demo/src/data/demo-data.json`: precomputed results for four fictional companies, one per platform.
+
+![The home page of the demo, with the health score gauge, the four problem areas and the top three findings](docs/screenshot.png)
 
 Fixes to the demo are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The license does not cover the
-Sphere name or logo. Product names belong to their owners, and no endorsement is implied.
+Sphere name or logo. Salesforce, Dynamics 365, SAP and NetSuite are trademarks of their owners, and no
+endorsement is implied.

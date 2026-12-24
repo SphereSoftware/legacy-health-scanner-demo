@@ -1,4 +1,4 @@
-import type { Band, Category, Effort, Severity } from '@lhs/contracts';
+import type { Band, Category, EffectArea, Effort, Platform, Severity } from '@lhs/contracts';
 
 export const SEVERITY_LABELS: Record<Severity, string> = {
   critical: 'Critical',
@@ -8,19 +8,66 @@ export const SEVERITY_LABELS: Record<Severity, string> = {
 };
 
 export const CATEGORY_LABELS: Record<Category, string> = {
-  platform: 'Platform',
-  dependencies: 'Dependencies',
+  'custom-code': 'Custom code',
+  'unused-fields': 'Unused fields',
+  integrations: 'Outdated integrations',
   security: 'Security',
-  architecture: 'Architecture',
-  delivery: 'Delivery',
 };
 
 export const CATEGORY_DESCRIPTIONS: Record<Category, string> = {
-  platform: 'Runtimes, operating systems and databases: whether they still get security fixes, and when that ends.',
-  dependencies: 'Libraries, frameworks and application servers that the systems are built on.',
-  security: 'Risky settings in the .NET configuration: clear-text secrets, unsafe production settings and weak cryptography.',
-  architecture: 'Technology with no direct upgrade path, which needs a rewrite or a planned replacement.',
-  delivery: 'Whether each system has an owner, automated tests and recent releases.',
+  'custom-code': 'Code and automation that block upgrades: retired features, changes to the vendor\'s own code, and several tools acting on the same records.',
+  'unused-fields': 'Custom fields, objects and code that nothing uses, but that still slow every change and migration.',
+  integrations: 'Connections to other systems on retired interfaces, or that send data without encryption.',
+  security: 'Secrets stored in clear text, broad administrator access, and integrations that sign in with a password.',
+};
+
+/** Short questions each category answers, for the cards. */
+export const CATEGORY_QUESTIONS: Record<Category, string> = {
+  'custom-code': 'Will our customizations survive the next upgrade?',
+  'unused-fields': 'How much of what we built does anyone still use?',
+  integrations: 'Are the connections to other systems on borrowed time?',
+  security: 'Who can see everything, and where are the keys kept?',
+};
+
+export const PLATFORM_LABELS: Record<Platform, string> = {
+  salesforce: 'Salesforce',
+  dynamics365: 'Dynamics 365',
+  sap: 'SAP ECC',
+  netsuite: 'NetSuite',
+};
+
+export const PLATFORM_FULL_NAMES: Record<Platform, string> = {
+  salesforce: 'Salesforce',
+  dynamics365: 'Microsoft Dynamics 365',
+  sap: 'SAP ECC 6.0',
+  netsuite: 'Oracle NetSuite',
+};
+
+export const PLATFORM_KIND: Record<Platform, 'CRM' | 'ERP'> = {
+  salesforce: 'CRM',
+  dynamics365: 'CRM',
+  sap: 'ERP',
+  netsuite: 'ERP',
+};
+
+/** The one export the preview reads, per platform. */
+export const PLATFORM_EXPORT: Record<Platform, { name: string; how: string }> = {
+  salesforce: {
+    name: 'Metadata API retrieve (.zip)',
+    how: 'Retrieve the metadata with the Salesforce CLI or Workbench, using a package.xml that lists classes, triggers, flows, workflows, objects, layouts, profiles and named credentials.',
+  },
+  dynamics365: {
+    name: 'Solution export (.zip)',
+    how: 'Export your unmanaged solution, or the default solution, from the Power Apps maker portal.',
+  },
+  sap: {
+    name: 'Table extracts (.zip of CSV files)',
+    how: 'Your Basis team exports a few standard lists, such as TADIR, SCMON usage, ATC readiness results, SM59 destinations and SUIM users, as CSV and zips them.',
+  },
+  netsuite: {
+    name: 'SuiteCloud project (.zip)',
+    how: 'Import your account customizations into a SuiteCloud (SDF) project with the SuiteCloud CLI and zip the project folder.',
+  },
 };
 
 export const BAND_LABELS: Record<Band, string> = {
@@ -30,6 +77,12 @@ export const BAND_LABELS: Record<Band, string> = {
   critical: 'Critical',
 };
 
+export const EFFECT_LABELS: Record<EffectArea, string> = {
+  cost: 'Cost',
+  risk: 'Risk',
+  'daily-work': 'Daily work',
+};
+
 export const EFFORT_LABELS: Record<Effort, string> = {
   S: 'Up to 2 weeks',
   M: '2 to 6 weeks',
@@ -37,4 +90,6 @@ export const EFFORT_LABELS: Record<Effort, string> = {
   XL: 'More than 12 weeks',
 };
 
-export const DISCLAIMER = 'This is an automated first look based on the files provided. It is not a security audit.';
+export const SAMPLE_LABEL = 'Demo: sample data';
+
+export const DISCLAIMER = 'This is an automated first look based on the export provided. It is not a security audit.';

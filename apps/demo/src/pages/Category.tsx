@@ -1,27 +1,43 @@
 import { Link, useParams } from 'react-router';
-import { CATEGORY_DESCRIPTIONS, CATEGORY_LABELS, FindingCard } from '@lhs/ui';
-import { PageHeading } from '../Layout';
-import { demo, findingPath, findings, isCategory, summary } from '../data';
+import { BAND_LABELS, BAND_STYLE, CATEGORY_DESCRIPTIONS, CATEGORY_LABELS, FindingCard, PLATFORM_LABELS, bandOf } from '@lhs/ui';
+import { PageHeading, usePlatform } from '../Layout';
+import { demo, findingPath, findingsFor, isCategory, platformPath, sampleFor } from '../data';
 import { NotFound } from './NotFound';
 
 export function Category() {
+  const platform = usePlatform();
   const { id } = useParams();
-  if (!isCategory(id)) return <NotFound />;
-  const score = summary.categories.find((c) => c.category === id);
-  const list = findings.filter((f) => f.category === id);
+  if (!platform || !isCategory(id)) return <NotFound />;
+  const sample = sampleFor(platform);
+  const score = sample.report.summary.categories.find((c) => c.category === id);
+  const list = findingsFor(platform).filter((f) => f.category === id);
   const checks = demo.method.checks.filter((c) => c.category === id);
+  const band = score?.score == null ? null : bandOf(score.score);
+  const style = band ? BAND_STYLE[band] : null;
   return (
     <div className="space-y-8">
-      <PageHeading eyebrow="Problem category" title={CATEGORY_LABELS[id]} lead={CATEGORY_DESCRIPTIONS[id]} />
-      <section aria-label="Category score" className="flex flex-wrap items-end gap-8 rounded-card border border-surface-3 p-6">
+      <PageHeading eyebrow={`${sample.company.name} on ${PLATFORM_LABELS[platform]}`} title={CATEGORY_LABELS[id]} lead={CATEGORY_DESCRIPTIONS[id]} />
+      <section aria-label="Category score" className={`flex flex-wrap items-end gap-8 rounded-card border border-t-[6px] p-6 ${style ? `${style.tint} ${style.border}` : 'border-surface-3'}`}>
         <p>
           <span className="block text-sm text-ink-muted">Score</span>
-          <span className="text-5xl font-semibold tabular-nums">{score?.score ?? 'Not checked'}</span>
+          {score?.score == null || !band || !style ? (
+            <span className="text-4xl font-semibold text-ink-muted">Not checked</span>
+          ) : (
+            <span className="flex items-baseline gap-2">
+              <span className={`text-5xl font-semibold tabular-nums ${style.ink}`}>{score.score}</span>
+              <span className={`font-semibold ${style.ink}`}>{BAND_LABELS[band]}</span>
+            </span>
+          )}
         </p>
         <div className="text-sm">
           <p className="text-ink-muted">Checks in this category</p>
           <ul className="mt-1">
-            {checks.map((c) => <li key={c.checkId}><span className="font-mono text-ink-muted">{c.checkId}</span> {c.name}</li>)}
+            {checks.map((c) => (
+              <li key={c.checkId}>
+                <span className="font-mono text-ink-muted">{c.checkId}</span> {c.name}
+                {!c.reads[platform] && <span className="text-ink-muted"> (does not run for {PLATFORM_LABELS[platform]})</span>}
+              </li>
+            ))}
           </ul>
         </div>
       </section>
@@ -30,12 +46,12 @@ export function Category() {
         <ol className="space-y-3">
           {list.map((f) => (
             <li key={f.id}>
-              <FindingCard finding={f} detailLink={<Link to={findingPath(f.id)}>View details</Link>} />
+              <FindingCard finding={f} detailLink={<Link to={findingPath(platform, f.id)}>Open this finding</Link>} />
             </li>
           ))}
         </ol>
       </section>
-      <p><Link to="/score">Back to the health score</Link></p>
+      <p><Link to={platformPath(platform, 'score')}>Back to the health score</Link></p>
     </div>
   );
 }

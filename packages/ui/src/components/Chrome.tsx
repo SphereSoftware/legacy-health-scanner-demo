@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { SAMPLE_LABEL } from '../labels';
 import { SphereLogo } from './SphereLogo';
 
 export function ButtonLink({ href, children, variant = 'primary', external = false }: {
@@ -55,7 +56,7 @@ export function SampleDataLabel() {
   return (
     <span className="inline-flex items-center gap-2 rounded-pill bg-tint px-3 py-1 text-xs font-semibold text-ink">
       <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
-      Sample data: fictional company
+      {SAMPLE_LABEL}
     </span>
   );
 }

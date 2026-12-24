@@ -3,7 +3,7 @@ import type { Category, PreviewResult } from '@lhs/contracts';
 import { DISCLAIMER } from '../labels';
 import { plural } from '../format';
 import { ButtonLink } from './Chrome';
-import { CategoryTiles } from './CategoryTiles';
+import { CategoryCards } from './CategoryCards';
 import { FindingCard } from './FindingCard';
 import { ResultNotes } from './ResultNotes';
 import { ScoreSummary } from './ScoreSummary';
@@ -22,15 +22,15 @@ export interface PreviewResultViewProps {
 export const DEFAULT_FULL_REPORT_NOTE = 'Nothing is sent automatically. You can attach the saved summary when you contact us.';
 
 /**
- * The preview result screen, shared by the demo's /preview
- * page and the preview app. Shows what it hides as a real count (rule 7).
+ * The preview result screen, shared by the demo's preview page and the preview app.
+ * Shows what it hides as a real count (rule 7).
  */
 export function PreviewResultView({ result, fullReportUrl, actions, renderCategoryLink, note = DEFAULT_FULL_REPORT_NOTE }: PreviewResultViewProps) {
   const { summary, topFindings, hiddenFindingCount } = result;
   return (
     <div className="space-y-10">
       <ScoreSummary summary={summary} />
-      <CategoryTiles categories={summary.categories} {...(renderCategoryLink ? { renderLink: renderCategoryLink } : {})} />
+      <CategoryCards categories={summary.categories} {...(renderCategoryLink ? { renderLink: renderCategoryLink } : {})} />
 
       <section aria-labelledby="top-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -57,8 +57,8 @@ export function PreviewResultView({ result, fullReportUrl, actions, renderCatego
         </h2>
         <p className="mt-2 text-sm">
           {hiddenFindingCount > 0
-            ? 'The full report lists every finding, with effort estimates and an order of fixes.'
-            : 'The full report adds effort estimates and an order of fixes, set by a Sphere engineer after a review.'}
+            ? 'The full report lists every finding, with effort estimates and a recommended order of fixes, set by a Sphere engineer.'
+            : 'The full report adds effort estimates and a recommended order of fixes, set by a Sphere engineer after a review.'}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <ButtonLink href={fullReportUrl} external>Get the full report</ButtonLink>

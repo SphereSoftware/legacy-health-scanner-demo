@@ -31,6 +31,23 @@
   --color-warning: #ffb800;
   --color-danger: #ff4d4f;
 
+  /*
+   * Score bands. "fill" colors are for gauges, bars and markers; "ink" colors meet 4.5:1 on white
+   * and on the band's tint, so they can carry text. The band word is always shown as well.
+   */
+  --color-band-critical: #e5484d;
+  --color-band-critical-ink: #b42318;
+  --color-band-critical-tint: #fef3f2;
+  --color-band-at-risk: #f79009;
+  --color-band-at-risk-ink: #b54708;
+  --color-band-at-risk-tint: #fffaeb;
+  --color-band-needs-attention: #eaaa08;
+  --color-band-needs-attention-ink: #854a0e;
+  --color-band-needs-attention-tint: #fefbe8;
+  --color-band-healthy: #17b26a;
+  --color-band-healthy-ink: #067647;
+  --color-band-healthy-tint: #ecfdf3;
+
   --radius-card: 8px;
   --radius-pill: 32px;
 }
