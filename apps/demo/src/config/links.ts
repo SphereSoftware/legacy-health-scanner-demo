@@ -18,11 +18,9 @@ export const links = {
   companyPrivacy: withUtm(PRIVACY, 'demo'),
 } as const;
 
-/**
- * What happens after the request form, shown beside every request button.
- */
+/** What happens after the request form, shown beside every request button. No reply time is promised (D-076). */
 export const NEXT_STEPS = [
   'Fill in a short form on sphereinc.com. It takes about a minute.',
-  'A Sphere modernization expert replies within two working days to set up a 30-minute call.',
+  'A Sphere modernization expert replies to set up a short call.',
   'After the call you get a download link for the preview, to run on your own export.',
 ];

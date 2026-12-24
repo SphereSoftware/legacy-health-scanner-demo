@@ -117,7 +117,7 @@ describe('screens', () => {
     const block = screen.getByRole('region', { name: 'Find out where your Dynamics 365 stands' });
     const report = within(block).getByRole('link', { name: /Get the full report/ });
     expect(new URL(report.getAttribute('href') ?? '').searchParams.get('intent')).toBe('report');
-    expect(within(block).getByText(/replies within two working days/)).toBeTruthy();
+    expect(within(block).getByText(/replies to set up a short call/)).toBeTruthy();
     expect(screen.getByRole('link', { name: `Next: ${b.title} →` })).toBeTruthy();
   });
 

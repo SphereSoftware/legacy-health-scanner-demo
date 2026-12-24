@@ -11,7 +11,7 @@ import { NotFound } from './NotFound';
 const STEPS = [
   { title: 'Demo', text: 'Click through a sample scan of a fictional company. No setup, no real data.' },
   { title: 'Preview', text: 'Request access, then run the preview in your own environment on one export from your system. The export never leaves your computer.' },
-  { title: 'Full report', text: 'Every finding, with effort estimates and a recommended order of fixes, set by a Sphere engineer.' },
+  { title: 'Full report', text: 'Every finding, with effort estimates and a recommended order of fixes, set by a Sphere engineer. Free of charge.' },
 ];
 
 export function Overview() {

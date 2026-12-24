@@ -21,7 +21,7 @@
         {
           "wave": 3,
           "title": "Simplify automation",
-          "text": "One automation tool per object, current API versions, and fields nobody uses removed."
+          "text": "One automation tool per object, and fields nobody uses removed."
         },
         {
           "wave": 4,
@@ -41,13 +41,13 @@
             "integrations": 7
           },
           "release": null,
-          "score": 45,
+          "score": 46,
           "band": "at-risk",
           "categories": [
             {
               "category": "custom-code",
-              "score": 29,
-              "findingCount": 7
+              "score": 31,
+              "findingCount": 6
             },
             {
               "category": "unused-fields",
@@ -71,7 +71,7 @@
           "findingCounts": {
             "critical": 1,
             "high": 7,
-            "medium": 8,
+            "medium": 7,
             "low": 4
           },
           "notices": []
@@ -380,57 +380,6 @@
             "dependsOn": []
           },
           {
-            "id": "C1:sf-api-31-58",
-            "checkId": "C1",
-            "category": "custom-code",
-            "severity": "medium",
-            "title": "5 components are on API versions more than three years old",
-            "businessEffect": "These versions are next in line for retirement, which would force rushed changes on Salesforce's timetable instead of yours.",
-            "effectArea": "cost",
-            "whyItMatters": "Salesforce supports each API version for at least three years and then can retire it. Versions 31.0 to 58.0 are past that point.",
-            "nextStep": "Raise these components to a current API version as part of normal changes, starting with the ones that change most often.",
-            "affected": [
-              "BrokerCommissionBatch",
-              "QuoteCalculator",
-              "AccountTrigger",
-              "Account_Region_Update",
-              "Policy_Renewal_Reminder"
-            ],
-            "affectedCount": 5,
-            "evidence": [
-              {
-                "source": "unpackaged/classes/BrokerCommissionBatch.cls-meta.xml",
-                "location": "apiVersion",
-                "detail": "BrokerCommissionBatch: API version 45.0"
-              },
-              {
-                "source": "unpackaged/classes/QuoteCalculator.cls-meta.xml",
-                "location": "apiVersion",
-                "detail": "QuoteCalculator: API version 52.0"
-              },
-              {
-                "source": "unpackaged/triggers/AccountTrigger.trigger-meta.xml",
-                "location": "apiVersion",
-                "detail": "AccountTrigger: API version 48.0"
-              },
-              {
-                "source": "unpackaged/flows/Account_Region_Update.flow",
-                "location": "apiVersion",
-                "detail": "Account_Region_Update: API version 44.0"
-              },
-              {
-                "source": "unpackaged/flows/Policy_Renewal_Reminder.flow",
-                "location": "apiVersion",
-                "detail": "Policy_Renewal_Reminder: API version 42.0"
-              }
-            ],
-            "confidence": "confirmed",
-            "effort": "M",
-            "wave": 3,
-            "order": 14,
-            "dependsOn": []
-          },
-          {
             "id": "F1:policy-c",
             "checkId": "F1",
             "category": "unused-fields",
@@ -478,7 +427,7 @@
             "confidence": "needs-confirmation",
             "effort": "S",
             "wave": 3,
-            "order": 15,
+            "order": 14,
             "dependsOn": []
           },
           {
@@ -600,7 +549,7 @@
             "confidence": "needs-confirmation",
             "effort": "S",
             "wave": 3,
-            "order": 16,
+            "order": 15,
             "dependsOn": []
           },
           {
@@ -672,7 +621,7 @@
             "confidence": "needs-confirmation",
             "effort": "S",
             "wave": 3,
-            "order": 17,
+            "order": 16,
             "dependsOn": []
           },
           {
@@ -732,7 +681,7 @@
             "confidence": "needs-confirmation",
             "effort": "S",
             "wave": 4,
-            "order": 18,
+            "order": 17,
             "dependsOn": []
           },
           {
@@ -743,7 +692,7 @@
             "title": "1 integration uses a legacy named credential",
             "businessEffect": "Moving these later, under a deadline, means retesting every callout that uses them at once.",
             "effectArea": "cost",
-            "whyItMatters": "Salesforce introduced a new model of named credentials with separate external credentials in Winter '23 and describes the earlier kind as legacy.",
+            "whyItMatters": "Salesforce describes legacy named credentials as deprecated and to be discontinued in a future release; it has not named the release. The replacement, named credentials with separate external credentials, came in Winter '23.",
             "nextStep": "Create an external credential and a new named credential for each, then point the callouts at it and retest them.",
             "affected": [
               "Billing_API"
@@ -756,7 +705,7 @@
                 "detail": "Billing_API: Legacy named credential"
               }
             ],
-            "confidence": "needs-confirmation",
+            "confidence": "confirmed",
             "effort": "S",
             "wave": 2,
             "order": 10,
@@ -788,7 +737,7 @@
             "confidence": "needs-confirmation",
             "effort": "S",
             "wave": 4,
-            "order": 19,
+            "order": 18,
             "dependsOn": [
               "F2:custom-object"
             ]
@@ -817,7 +766,7 @@
             "confidence": "needs-confirmation",
             "effort": "S",
             "wave": 4,
-            "order": 20,
+            "order": 19,
             "dependsOn": [
               "F2:custom-object"
             ]
@@ -2282,8 +2231,8 @@
             "title": "1 integration uses SOAP web services",
             "businessEffect": "These integrations will have to be rebuilt on Oracle's timetable, and the systems they feed stop getting data until then.",
             "effectArea": "risk",
-            "whyItMatters": "Oracle has announced the end of SOAP web services for NetSuite and recommends REST web services. Older SOAP endpoint versions are retired on a schedule.",
-            "nextStep": "Check the removal dates in the NetSuite Help Center, then move each integration to REST web services or a RESTlet with token-based authentication.",
+            "whyItMatters": "Oracle is removing SOAP web services from NetSuite: 2025.2 is the last planned endpoint, new SOAP integrations cannot be built from release 2027.1, and all SOAP endpoints are disabled in release 2028.2.",
+            "nextStep": "Move each integration to SuiteTalk REST web services, or a RESTlet, with OAuth 2.0 before release 2028.2, starting with the ones on the oldest endpoints.",
             "affected": [
               "legacy_edi_bridge.js"
             ],
@@ -2295,7 +2244,7 @@
                 "detail": "legacy_edi_bridge.js: SOAP web services, endpoint 2019.1"
               }
             ],
-            "confidence": "needs-confirmation",
+            "confidence": "confirmed",
             "effort": "M",
             "wave": 2,
             "order": 4,

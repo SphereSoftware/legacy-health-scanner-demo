@@ -57,8 +57,8 @@ export function PreviewResultView({ result, fullReportUrl, actions, renderCatego
         </h2>
         <p className="mt-2 text-sm">
           {hiddenFindingCount > 0
-            ? 'The full report lists every finding, with effort estimates and a recommended order of fixes, set by a Sphere engineer.'
-            : 'The full report adds effort estimates and a recommended order of fixes, set by a Sphere engineer after a review.'}
+            ? 'The full report lists every finding, with effort estimates and a recommended order of fixes, set by a Sphere engineer. It is free of charge.'
+            : 'The full report adds effort estimates and a recommended order of fixes, set by a Sphere engineer after a review. It is free of charge.'}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <ButtonLink href={fullReportUrl} external>Get the full report</ButtonLink>

@@ -54,8 +54,8 @@ Other commands: `pnpm test` (unit tests), `pnpm e2e` (browser tests), `pnpm buil
 3. You get a download link for the preview, which runs on your own computer on one export and shows your
    score and top five findings.
 
-After the preview you can ask for the full report: every finding, with effort estimates and a
-recommended order of fixes.
+After the preview you can ask for the full report, free of charge: every finding, with effort
+estimates and a recommended order of fixes, set by a Sphere engineer.
 
 ## Privacy
 
